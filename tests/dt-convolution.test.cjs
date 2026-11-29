@@ -125,3 +125,46 @@ test('a fixed overlap window contains every contributing index throughout playba
     }
   }
 });
+
+test('the causal one-sample IIR has h[0]=0, h[1]=1 and geometric samples for every feedback regime',()=>{
+  for(const a of [-2,-1.5,-1,-.5,0,.5,1,1.5,2]){
+    const h=M.kernel({...base,hType:'exponential',hShift:1,hRatio:a});
+    for(let n=-4;n<=0;n++)near(h.at(n),0);
+    near(h.at(1),1);
+    for(let n=2;n<=20;n++)near(h.at(n),a**(n-1));
+  }
+});
+test('full convolution agrees with causal recursive evaluation across a in [-2,2]',()=>{
+  const x=M.input({...base,xStart:-3,xValues:'1, -2, 0, 0.5, 3, -1'}),K=1.75;
+  for(const a of [-2,-1.5,-1,-.5,0,.5,1,1.5,2])for(const d of [0,1,3]){
+    const h=M.kernel({...base,hType:'exponential',hShift:d,hRatio:a,hGain:K});
+    let previous=0;
+    for(let n=x[0].n;n<=65;n++){
+      const current=a*previous+K*M.finiteAt(x,n-d);
+      near(M.convolve(x,h,n),current,1e-9);
+      previous=current;
+    }
+  }
+});
+test('causal recursion outputs are unaffected by input samples later than n-d',()=>{
+  const x=Array.from({length:13},(_,i)=>({n:i-4,v:Math.sin(i+1)}));
+  for(const a of [-2,-.5,0,.5,2])for(const d of [0,1,3]){
+    const h=M.kernel({...base,hType:'exponential',hShift:d,hRatio:a});
+    for(let n=-6;n<=13;n++){
+      const changed=x.map(q=>({n:q.n,v:q.n>n-d?q.v+1000:q.v}));
+      near(M.convolve(changed,h,n),M.convolve(x,h,n));
+    }
+  }
+});
+test('zero feedback and zero gain are correctly represented as finite-response degeneracies',()=>{
+  for(const hGain of [-2,0,1]){
+    const h=M.kernel({...base,hType:'exponential',hShift:1,hRatio:0,hGain});
+    assert.equal(h.infinite,false);assert.equal(h.max,1);
+    for(let n=-3;n<=20;n++)near(h.at(n),n===1?hGain:0);
+  }
+  for(const a of [-2,0,2]){
+    const h=M.kernel({...base,hType:'exponential',hShift:1,hRatio:a,hGain:0});
+    assert.equal(h.infinite,false);
+    for(let n=-3;n<=20;n++)near(h.at(n),0);
+  }
+});

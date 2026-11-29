@@ -27,13 +27,13 @@
 <canvas id="sequencePlot" class="canvas" role="img" aria-label="Revealed coin flip sequence with sample indices fixed throughout the animation"></canvas><p class="caption">Filled stems are revealed samples. Empty positions are still unknown. N below counts the flips revealed so far.</p>
 </section>
 <section class="card">
-<div class="heading"><div><div class="step">2 · Align, multiply and count</div><h2>Compare samples at lag k</h2></div><span id="availablePairs" class="status-badge">No pairs yet</span></div>
+<div class="heading"><div><div class="step">2 · Align, multiply and count</div><h2>Build the sum at lag k</h2></div><span id="availablePairs" class="status-badge">No pairs yet</span></div>
 <div class="lag-control"><input id="lag" type="range" min="0" max="19" step="1" value="1" aria-label="Autocorrelation lag k"><output id="lagValue" for="lag">k = 1</output></div>
 <div class="legend"><span><i style="--c:var(--blue)"></i>w[n]</span><span><i style="--c:var(--purple)"></i>w[n − k]</span><span><i style="--c:var(--teal)"></i>Equal signs · product +1</span><span><i style="--c:var(--red)"></i>Opposite signs · product −1</span></div>
 <canvas id="pairsPlot" class="canvas pairs" role="img" aria-label="Two aligned copies of the record and their signed products at the selected lag"></canvas>
-<div class="row"><button id="scanPairs">Animate sample pairs</button><span class="tiny" id="pairScanStatus">Reveal samples to inspect a pair.</span></div>
-<div class="pair-detail"><input id="inspectPair" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Inspect sample pair n"><output id="pairReadout">No overlapping sample pairs yet.</output></div>
-<div class="stats sum-stats"><div class="stat positive"><span>Equal-sign pairs</span><strong id="positivePairs">0</strong></div><div class="stat negative"><span>Opposite-sign pairs</span><strong id="negativePairs">0</strong></div><div class="stat"><span>Sum of products</span><strong id="productSum">—</strong></div></div>
+<div class="row"><div class="buttons"><button id="scanPairs">Animate the sum</button><button id="completeSum" disabled>Use all pairs</button></div><span class="tiny" id="pairScanStatus">Reveal samples to build the sum.</span></div>
+<label class="field" for="inspectPair">Pairs included in the sum</label><div class="pair-detail"><input id="inspectPair" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Pairs included in the sum"><output id="pairReadout">No overlapping sample pairs yet.</output></div>
+<div class="stats sum-stats"><div class="stat positive"><span>Equal-sign pairs included</span><strong id="positivePairs">0</strong></div><div class="stat negative"><span>Opposite-sign pairs included</span><strong id="negativePairs">0</strong></div><div class="stat"><span>Sum of included products</span><strong id="productSum">—</strong></div></div>
 <div class="equation">R̂<sub>WW</sub>[k] = <span class="fraction"><span>Σ w[n]w[n − k]</span><span>N − k</span></span><span class="frac-label"> · sum from n = k to N − 1</span><br><span id="estimateEquation">At least k + 1 revealed flips are needed.</span></div>
 <p class="caption" id="lagExplanation">Positive k shifts the second row to the right. Only pairs with two observed samples contribute.</p>
 </section>
@@ -55,13 +55,19 @@ globalThis.CoinCorrelationMath=(()=>{
   function validRecord(w){if(!Array.isArray(w)||w.some(v=>v!==1&&v!==-1))throw Error('Use a sequence of +1 and −1 values.');}
   function pairs(w,k){validRecord(w);if(!Number.isInteger(k)||k<0)throw Error('The lag must be a nonnegative integer.');const out=[];for(let n=k;n<w.length;n++)out.push({n,m:n-k,a:w[n],b:w[n-k],product:w[n]*w[n-k]});return out;}
   function estimate(w,k){const rows=pairs(w,k),count=rows.length,positive=rows.filter(q=>q.product===1).length,negative=count-positive,sum=positive-negative;return {lag:k,count,positive,negative,sum,value:count?sum/count:null};}
+  function accumulation(w,k,count=null){
+    const rows=pairs(w,k),total=rows.length,included=count===null?total:count;
+    if(!Number.isInteger(included)||included<0||included>total)throw Error('Invalid number of included pairs.');
+    const selected=rows.slice(0,included),positive=selected.filter(q=>q.product===1).length,negative=included-positive,sum=positive-negative;
+    return {total,included,positive,negative,sum,contribution:total?sum/total:null,complete:total>0&&included===total};
+  }
   function autocorrelation(w,maxLag=w.length-1){if(!Number.isInteger(maxLag)||maxLag<0)return [];return Array.from({length:maxLag+1},(_,k)=>estimate(w,k));}
   function stats(w){validRecord(w);const count=w.length,heads=w.filter(v=>v===1).length,tails=count-heads;return {count,heads,tails,mean:count?(heads-tails)/count:null,energy:count};}
   function generate(length,bit){if(!Number.isInteger(length)||length<1||length>10000)throw Error('Invalid record length.');return Array.from({length},()=>{const b=bit();if(b!==0&&b!==1)throw Error('The generator must return a fair bit, 0 or 1.');return b?1:-1;});}
   function ensemble(length){if(!Number.isInteger(length)||length<1)throw Error('Invalid record length.');return {length,count:0,sums:Array(length).fill(0)};}
   function addRecord(acc,w){if(w.length!==acc.length)throw Error('All records must have the same length.');const values=autocorrelation(w);for(const q of values)acc.sums[q.lag]+=q.value;acc.count++;return acc;}
   function averages(acc){return acc.sums.map(v=>acc.count?v/acc.count:null);}
-  return {NOTES,pairs,estimate,autocorrelation,stats,generate,ensemble,addRecord,averages};
+  return {NOTES,pairs,estimate,accumulation,autocorrelation,stats,generate,ensemble,addRecord,averages};
 })();
 </script>
 <script id="coin-ui">
@@ -70,7 +76,7 @@ globalThis.CoinCorrelationMath=(()=>{
   const M=CoinCorrelationMath,$=id=>document.getElementById(id);
   const C={ink:'#19384a',muted:'#5d7383',line:'#e7eef2',blue:'#245b9a',purple:'#8553ac',teal:'#07837b',red:'#b54660',gold:'#bb7c20',ghost:'#d7e2e8'};
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-  let values=[],revealed=0,length=20,lag=1,inspect=1,notes=false;
+  let values=[],revealed=0,length=20,lag=1,inspect=null,includedPairs=null,notes=false;
   let playing=false,busy=false,scanning=false,repeating=false,pending=false;
   let tossTimer=null,nextTimer=null,pairTimer=null,ensembleTimer=null,average=M.ensemble(length),repeatTarget=100;
   const fmt=(v,d=3)=>v===null?'—':Math.abs(v)<1e-12?'0':Number(v.toFixed(d)).toString();
@@ -86,12 +92,12 @@ globalThis.CoinCorrelationMath=(()=>{
     stopFlip();stopScan();stopAverage();
     notes=useNotes;if(notes)length=20;else length=Number($('recordLength').value);
     if(!reuse)values=notes?Array.from(M.NOTES):randomRecord(length);
-    revealed=0;lag=Math.min(lag,length-1);inspect=lag;average=M.ensemble(length);
+    revealed=0;lag=Math.min(lag,length-1);inspect=null;includedPairs=null;average=M.ensemble(length);
     $('recordLength').value=String(length);request();
   }
   function toss(){
     if(busy||revealed>=length){playing=false;request();return;}
-    stopScan();busy=true;
+    stopScan();includedPairs=null;busy=true;
     const period=Number($('speed').value),duration=reduced.matches?0:Math.max(100,Math.min(360,period*.55));
     $('coin').style.setProperty('--flip-duration',duration+'ms');$('coin').classList.add('flipping');request();
     tossTimer=setTimeout(()=>{
@@ -111,20 +117,23 @@ globalThis.CoinCorrelationMath=(()=>{
     if(!rows.length)return;
     if(scanning){stopScan();request();return;}
     if(playing){playing=false;clearTimeout(nextTimer);nextTimer=null;}
-    scanning=true;inspect=rows[0].n;request();
+    if(includedPairs===null||includedPairs>=rows.length)includedPairs=0;
+    scanning=true;request();
     function advance(){
       if(!scanning)return;
       const current=M.pairs(observed(),lag);
-      if(!current.length||inspect>=current.at(-1).n){stopScan();request();return;}
-      inspect++;request();
-      pairTimer=setTimeout(advance,Math.max(160,Number($('speed').value)*.65));
+      if(!current.length){stopScan();includedPairs=null;request();return;}
+      includedPairs=Math.min(includedPairs+1,current.length);
+      if(includedPairs===current.length){stopScan();includedPairs=null;}
+      request();
+      if(scanning)pairTimer=setTimeout(advance,Math.max(160,Number($('speed').value)*.65));
     }
     pairTimer=setTimeout(advance,Math.max(160,Number($('speed').value)*.65));
   }
   function repeatExperiments(){
     if(repeating){stopAverage();request();return;}
     if(revealed!==length||busy)return;
-    stopScan();average=M.ensemble(length);repeating=true;repeatTarget=Number($('repeatCount').value);
+    stopScan();includedPairs=null;average=M.ensemble(length);repeating=true;repeatTarget=Number($('repeatCount').value);
     const batch=Math.max(1,Math.ceil(repeatTarget/125));
     function advance(){
       if(!repeating)return;
@@ -165,9 +174,9 @@ globalThis.CoinCorrelationMath=(()=>{
     text(p,'Sample index n',(p.left+p.right)/2,p.h-4);
     p.el.setAttribute('aria-label','Observed sequence: '+w.length+' of '+length+' flips revealed; '+(w.length?w.map(signed).join(', '):'no samples yet')+'.');
   }
-  function pairsPlot(w,rows){
+  function pairsPlot(w,rows,included){
     const p=canvas('pairsPlot',280),x=n=>p.left+(n+.5)/length*(p.right-p.left),centres=[47,126,205],scale=22;
-    const c=p.ctx,has=rows.length>0;
+    const c=p.ctx,has=rows.length>0&&included>0;
     if(has){c.fillStyle='#fbf4e5';c.fillRect(x(inspect)-(p.right-p.left)/length/2,15,(p.right-p.left)/length,p.h-40);}
     if(lag>0){c.fillStyle='#f2f5f7';c.fillRect(p.left,94,Math.min(lag,length)/length*(p.right-p.left),59);}
     centres.forEach((middle,i)=>{
@@ -180,11 +189,11 @@ globalThis.CoinCorrelationMath=(()=>{
       const m=n-lag;
       if(m>=0&&m<w.length){stroke(p,x(n),centres[1],x(n),centres[1]-w[m]*scale,C.purple,1.3);dot(p,x(n),centres[1]-w[m]*scale,C.purple,length>25?2:3);}
     }
-    for(const q of rows){const color=q.product===1?C.teal:C.red;stroke(p,x(q.n),centres[2],x(q.n),centres[2]-q.product*scale,color,1.5);dot(p,x(q.n),centres[2]-q.product*scale,color,length>25?2.2:3.3);}
-    if(has){const q=rows.find(row=>row.n===inspect);if(q){dot(p,x(q.n),centres[0]-q.a*scale,C.gold,5,true);dot(p,x(q.n),centres[1]-q.b*scale,C.gold,5,true);}}
+    for(const q of rows){const color=q.n<lag+included?(q.product===1?C.teal:C.red):C.ghost;stroke(p,x(q.n),centres[2],x(q.n),centres[2]-q.product*scale,color,1.5);dot(p,x(q.n),centres[2]-q.product*scale,color,length>25?2.2:3.3);}
+    if(has){const q=rows.find(row=>row.n===inspect);if(q){dot(p,x(q.n),centres[0]-q.a*scale,C.gold,5,true);dot(p,x(q.n),centres[1]-q.b*scale,C.gold,5,true);dot(p,x(q.n),centres[2]-q.product*scale,C.gold,5,true);}}
     for(const n of indexTicks(length,p.w<450?5:12))text(p,n,x(n),p.h-21);
     text(p,'Aligned sample index n',(p.left+p.right)/2,p.h-4);
-    p.el.setAttribute('aria-label','Lag '+lag+': '+rows.length+' observed sample pairs. Upper row w[n], middle row w[n minus '+lag+'], lower row products.');
+    p.el.setAttribute('aria-label','Lag '+lag+': '+included+' of '+rows.length+' observed sample pairs included in the sum. Upper row w[n], middle row w[n minus '+lag+'], lower row products. Grey products have not yet been included.');
   }
   function correlationPlot(estimates,means){
     const p=canvas('correlationPlot',280),K=Math.min(length-1,Math.max(10,lag)),top=20,bottom=p.h-37,x=k=>p.left+(k+K+.6)/(2*K+1.2)*(p.right-p.left),y=v=>bottom-(v+1.15)/2.3*(bottom-top);
@@ -207,7 +216,8 @@ globalThis.CoinCorrelationMath=(()=>{
   function render(){
     pending=false;
     const w=observed(),stats=M.stats(w),rows=M.pairs(w,lag),q=M.estimate(w,lag),estimates=M.autocorrelation(w,length-1),means=M.averages(average);
-    if(rows.length)inspect=clamp(inspect,lag,revealed-1);
+    const included=includedPairs===null?rows.length:clamp(includedPairs,0,rows.length),partial=M.accumulation(w,lag,included);
+    inspect=included?lag+included-1:null;
     $('flipCount').textContent=revealed+' of '+length+' flips';
     $('recordProgress').style.width=100*revealed/length+'%';
     $('recordSource').textContent=notes?'Notes example: the fixed 20-flip record. Replay it or generate a new random record.':'New independent fair-coin simulation. Replay keeps this same record.';
@@ -223,14 +233,15 @@ globalThis.CoinCorrelationMath=(()=>{
     $('coinStrip').innerHTML=values.map((v,n)=>'<span class="chip '+(n<revealed?(v===1?'heads':'tails'):'')+(n===revealed-1?' latest':'')+'" aria-label="n = '+n+', '+(n<revealed?(v===1?'heads plus one':'tails minus one'):'unrevealed')+'"><b>'+(n<revealed?signed(v):'?')+'</b><small>'+n+'</small></span>').join('');
     $('lag').max=length-1;$('lag').value=lag;$('lagValue').textContent='k = '+lag;
     $('availablePairs').textContent=q.count?q.count+' overlapping '+(q.count===1?'pair':'pairs'):'No pairs yet';
-    $('inspectPair').disabled=!rows.length;$('inspectPair').min=rows.length?lag:0;$('inspectPair').max=rows.length?revealed-1:0;$('inspectPair').value=rows.length?inspect:0;
-    $('scanPairs').disabled=!rows.length||busy||repeating;$('scanPairs').textContent=scanning?'Pause pair animation':'Animate sample pairs';
+    $('inspectPair').disabled=!rows.length||busy||repeating;$('inspectPair').min=0;$('inspectPair').max=rows.length;$('inspectPair').value=included;
+    $('scanPairs').disabled=!rows.length||busy||repeating;$('scanPairs').textContent=scanning?'Pause sum':included<rows.length?'Continue sum':'Animate the sum';
+    $('completeSum').disabled=!rows.length||included===rows.length||busy||repeating;
     const chosen=rows.find(a=>a.n===inspect);
-    $('pairReadout').textContent=chosen?'n = '+chosen.n+':  w['+chosen.n+'] × w['+chosen.m+'] = ('+signed(chosen.a)+') × ('+signed(chosen.b)+') = '+signed(chosen.product):'No overlapping sample pairs yet.';
-    $('pairScanStatus').textContent=chosen?'Pair '+(chosen.n-lag+1)+' of '+q.count+' · the sum below includes all observed pairs.':'Reveal at least '+(lag+1)+' flips for this lag.';
-    $('positivePairs').textContent=q.positive;$('negativePairs').textContent=q.negative;$('productSum').textContent=q.count?q.sum:'—';
-    $('estimateEquation').innerHTML=q.count?'At k = '+lag+': &nbsp; R̂<sub>WW</sub>['+lag+'] = <span class="fraction"><span>'+q.positive+' − '+q.negative+'</span><span>'+q.count+'</span></span> = <span class="fraction"><span>'+q.sum+'</span><span>'+q.count+'</span></span> = <b>'+fmt(q.value,4)+'</b>':'N = '+revealed+'. Reveal at least k + 1 = '+(lag+1)+' flips to estimate this lag.';
-    $('lagExplanation').textContent=lag===0?'At zero lag every sample is multiplied by itself: w[n]² = 1. The raw sum is N, and the average is 1.':'At k = '+lag+', the second row shifts right by '+lag+' samples. Only n = '+lag+' to N − 1 contributes. Unobserved samples are not treated as zeros.';
+    $('pairReadout').textContent=chosen?'Last added: w['+chosen.n+'] × w['+chosen.m+'] = ('+signed(chosen.a)+') × ('+signed(chosen.b)+') = '+signed(chosen.product):rows.length?'No products added yet.':'No overlapping sample pairs yet.';
+    $('pairScanStatus').textContent=rows.length?included+' of '+rows.length+' pairs included · k = '+lag+' stays fixed.':'Reveal at least '+(lag+1)+' flips for this lag.';
+    $('positivePairs').textContent=partial.positive;$('negativePairs').textContent=partial.negative;$('productSum').textContent=q.count?partial.sum:'—';
+    $('estimateEquation').innerHTML=q.count?(partial.complete?'At k = '+lag+': &nbsp; R̂<sub>WW</sub>['+lag+']':'Partial contribution at k = '+lag)+' = <span class="fraction"><span>'+partial.positive+' − '+partial.negative+'</span><span>'+q.count+'</span></span> = <span class="fraction"><span>'+partial.sum+'</span><span>'+q.count+'</span></span> = <b>'+fmt(partial.contribution,4)+'</b>'+(partial.complete?'':'<br><span class="frac-label">'+included+' of '+q.count+' products added. The denominator N − k = '+q.count+' stays fixed.</span>'):'N = '+revealed+'. Reveal at least k + 1 = '+(lag+1)+' flips to estimate this lag.';
+    $('lagExplanation').textContent=(lag===0?'At zero lag every product is w[n]² = 1. Adding all N products gives an average of 1.':'The lag k = '+lag+' fixes the shift. The sum runs from n = '+lag+' to N − 1.')+' Animate the sum or move the lower slider to add products from left to right. Grey products are not yet included.';
     $('ensembleLegend').hidden=average.count===0;
     $('correlationCaption').textContent='N = '+revealed+' observed flips. Negative-lag estimates mirror positive-lag estimates. The gold outline marks k = '+lag+'.'+(average.count?' The teal curve averages '+average.count+' complete records, each with '+length+' flips.':'');
     $('finiteRecordNote').textContent=notes&&lag===7&&revealed===20?'Notes example: k = 7 uses 13 pairs and gives −7/13 ≈ −0.538. This chance alignment is compatible with independent fair coin flips.':q.count===1&&lag>0?'Only one pair remains at this lag. Its estimate must be +1 or −1, even for an independent fair-coin model.':'A short record can show sizeable estimated correlations. Large lags use fewer pairs, so their estimates are especially variable.';
@@ -239,7 +250,7 @@ globalThis.CoinCorrelationMath=(()=>{
     $('ensembleStatus').textContent=average.count?(repeating?'Averaging: ':'Average of ')+average.count+' / '+repeatTarget+' independent records of '+length+' flips. '+(repeating?'Watch the teal estimate develop.':'The remaining fluctuations are sampling variability.'):revealed===length?'Ready to average fresh independent records. The displayed record is kept for comparison.':'Complete the current record to enable this experiment.';
     const maxTable=Math.min(length-1,Math.max(10,lag));
     $('correlationTable').innerHTML=estimates.slice(0,maxTable+1).map(a=>'<tr'+(a.lag===lag?' class="selected"':'')+'><td>'+a.lag+'</td><td>'+a.count+'</td><td>'+(a.count?a.sum:'—')+'</td><td>'+fmt(a.value,5)+'</td><td>'+(a.lag===0?1:0)+'</td><td>'+fmt(means[a.lag],5)+'</td></tr>').join('');
-    sequencePlot(w);pairsPlot(w,rows);correlationPlot(estimates,means);
+    sequencePlot(w);pairsPlot(w,rows,included);correlationPlot(estimates,means);
   }
   $('recordLength').addEventListener('change',()=>resetRecord(false));
   $('newRecord').addEventListener('click',()=>resetRecord(false));
@@ -247,11 +258,12 @@ globalThis.CoinCorrelationMath=(()=>{
   $('notesExample').addEventListener('click',()=>resetRecord(true));
   $('play').addEventListener('click',togglePlay);
   $('flipOne').addEventListener('click',()=>{playing=false;clearTimeout(nextTimer);nextTimer=null;toss();});
-  $('showAll').addEventListener('click',()=>{stopFlip();stopScan();revealed=length;request();});
+  $('showAll').addEventListener('click',()=>{stopFlip();stopScan();includedPairs=null;revealed=length;request();});
   $('generateInstant').addEventListener('click',()=>{resetRecord(false);revealed=length;request();});
-  $('lag').addEventListener('input',()=>{stopScan();lag=Number($('lag').value);inspect=lag;request();});
-  $('inspectPair').addEventListener('input',()=>{stopScan();inspect=Number($('inspectPair').value);request();});
+  $('lag').addEventListener('input',()=>{stopScan();lag=Number($('lag').value);includedPairs=null;request();});
+  $('inspectPair').addEventListener('input',()=>{stopFlip();stopScan();includedPairs=Number($('inspectPair').value);request();});
   $('scanPairs').addEventListener('click',scan);
+  $('completeSum').addEventListener('click',()=>{stopScan();includedPairs=null;request();});
   $('repeat').addEventListener('click',repeatExperiments);
   $('clearAverage').addEventListener('click',()=>{stopAverage();average=M.ensemble(length);request();});
   window.addEventListener('resize',request);

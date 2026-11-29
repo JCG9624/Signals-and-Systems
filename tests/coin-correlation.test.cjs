@@ -15,6 +15,27 @@ test('the notes record reproduces the published mean, energy and lag estimates',
   [1,-1/19,1/9,3/17,0,1/15,0,-7/13,0,1/11,-1/5].forEach((value,k)=>near(M.estimate(w,k).value,value));
   const q=M.estimate(w,1);assert.equal(q.positive,9);assert.equal(q.negative,10);
 });
+test('building the sum adds only selected products and keeps the full overlap denominator',()=>{
+  const w=Array.from(M.NOTES),k=7,total=w.length-k;
+  for(let count=0;count<=total;count++){
+    const products=Array.from({length:count},(_,i)=>w[k+i]*w[i]);
+    const sum=products.reduce((a,b)=>a+b,0),partial=M.accumulation(w,k,count);
+    assert.equal(partial.total,total);assert.equal(partial.included,count);
+    assert.equal(partial.positive,products.filter(v=>v===1).length);
+    assert.equal(partial.negative,products.filter(v=>v===-1).length);
+    assert.equal(partial.sum,sum);near(partial.contribution,sum/total);
+    assert.equal(partial.complete,count===total);
+  }
+  near(M.accumulation(w,7,1).contribution,-1/13);
+  near(M.accumulation(w,7).contribution,-7/13);
+  near(M.accumulation(w,0,3).contribution,3/20);
+});
+test('an empty or unavailable sum has no estimate and invalid partial counts are rejected',()=>{
+  assert.equal(M.accumulation([],0).contribution,null);
+  assert.equal(M.accumulation([1,-1],2).contribution,null);
+  assert.equal(M.accumulation([1,-1],1,0).sum,0);
+  for(const count of [-1,.5,2])assert.throws(()=>M.accumulation([1,-1],1,count));
+});
 test('pairs preserve physical sample indices and never include unavailable samples',()=>{
   const rows=M.pairs([1,-1,-1,1],2);
   assert.equal(rows.length,2);
@@ -80,3 +101,4 @@ test('fair bits map to unit-magnitude signs; invalid records and lags are reject
   assert.throws(()=>M.estimate([1,-1],-1));
   assert.throws(()=>M.estimate([1,-1],.5));
 });
+

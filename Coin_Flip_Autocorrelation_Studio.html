@@ -21,7 +21,7 @@
 <div class="stack">
 <section class="card">
 <div class="heading"><div><div class="step">1 · Generate the sequence</div><h2>Flip the coin</h2></div><span class="status-badge" id="flipCount">0 of 20 flips</span></div>
-<div class="coin-stage"><div class="coin-scene"><div class="coin" id="coin" role="img" aria-label="Coin ready to flip"><div class="coin-face"><strong>+1</strong><span>Heads</span></div><div class="coin-face tail"><strong>−1</strong><span>Tails</span></div></div></div><div><div id="coinResult" class="coin-result" role="status" aria-live="polite">Ready to flip</div><p class="small" id="flipInstruction">Reveal one sample at a time or run the whole experiment.</p><div class="buttons"><button class="primary" id="play">Flip 20 coins</button><button id="flipOne">Flip one</button><button id="showAll">Show all flips</button></div><div class="progress" aria-hidden="true"><div id="recordProgress"></div></div></div></div>
+<div class="coin-stage"><div class="coin-scene"><div class="coin" id="coin" role="img" aria-label="Coin ready to flip"><div class="coin-face"><strong>+1</strong><span>Heads</span></div><div class="coin-face tail"><strong>−1</strong><span>Tails</span></div></div></div><div><div id="coinResult" class="coin-result" role="status" aria-live="polite">Ready to flip</div><p class="small" id="flipInstruction">Reveal one sample at a time or run the whole experiment.</p><div class="buttons"><button class="primary" id="play">Flip 20 coins</button><button id="flipOne">Flip one</button><button id="showAll">Show all flips</button><button id="generateInstant" title="Generate a new random record without animating the coin flips">Generate instantly</button></div><div class="progress" aria-hidden="true"><div id="recordProgress"></div></div></div></div>
 <div class="coin-strip" id="coinStrip" aria-label="Coin flip results in sample order"></div>
 <div class="stats"><div class="stat positive"><span>Heads · +1</span><strong id="headCount">0</strong></div><div class="stat negative"><span>Tails · −1</span><strong id="tailCount">0</strong></div><div class="stat"><span>Sample mean</span><strong id="sampleMean">—</strong></div><div class="stat"><span>Record energy, Σ w[n]²</span><strong id="recordEnergy">0</strong></div></div>
 <canvas id="sequencePlot" class="canvas" role="img" aria-label="Revealed coin flip sequence with sample indices fixed throughout the animation"></canvas><p class="caption">Filled stems are revealed samples. Empty positions are still unknown. N below counts the flips revealed so far.</p>
@@ -248,6 +248,7 @@ globalThis.CoinCorrelationMath=(()=>{
   $('play').addEventListener('click',togglePlay);
   $('flipOne').addEventListener('click',()=>{playing=false;clearTimeout(nextTimer);nextTimer=null;toss();});
   $('showAll').addEventListener('click',()=>{stopFlip();stopScan();revealed=length;request();});
+  $('generateInstant').addEventListener('click',()=>{resetRecord(false);revealed=length;request();});
   $('lag').addEventListener('input',()=>{stopScan();lag=Number($('lag').value);inspect=lag;request();});
   $('inspectPair').addEventListener('input',()=>{stopScan();inspect=Number($('inspectPair').value);request();});
   $('scanPairs').addEventListener('click',scan);
@@ -260,3 +261,4 @@ globalThis.CoinCorrelationMath=(()=>{
 </script>
 </body>
 </html>
+

@@ -21,7 +21,7 @@ Choose custom finite samples, a rectangular pulse, alternating samples, a finite
 
 Use the pulse-index slider in Steps 1 and 2 to inspect a particular input sample. Step 2 can add the nonzero pulse responses one at a time, or animate their construction. The vertical scale includes every intermediate sum, so cancellation cannot clip a partial result.
 
-In Step 3, the observation slider and its number field move by integer indices. Select an output stem to set n₀, or a stem in the overlap/product plots to inspect a summand. Open the terms table to see the two indices and their product. “Swap x and h” changes the overlap construction while preserving y. The selected output is marked by an outlined dot; there is no moving time cursor.
+In Step 3, the observation slider and its number field move by integer indices. Select an output stem to set n₀, or a stem in the overlap/product plots to inspect a summand. Open the terms table to see the two indices and their product. “Swap x and h” changes the overlap construction while preserving y. The overlap plot keeps a fixed horizontal axis throughout observation playback, so the stationary sequence stays in place. The selected output is marked by an outlined dot; there is no moving time cursor.
 
 “Copy experiment link” preserves the settings in the URL fragment. Opening a different experiment link in the same tab also restores its settings. Reset returns to the default signed example.
 

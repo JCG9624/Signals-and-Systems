@@ -109,3 +109,19 @@ test('FIR support and its convolution remain finite when shifted left of zero',(
   near(M.convolve(x,h,r.min),0);near(M.convolve(x,h,r.max),0);
   near(h.at(-3),1);near(h.at(-2),.5);near(h.at(-1),.25);near(h.at(0),0);
 });
+
+test('a fixed overlap window contains every contributing index throughout playback in either order',()=>{
+  for(const hType of ['fir','accumulator','exponential'])for(const hShift of [-3,0,4]){
+    const x=M.input(base),h=M.kernel({...base,hType,hShift}),r=M.outputRange(x,h);
+    for(const swapped of [false,true]){
+      const domain=M.overlapRange(x,h,r,swapped);
+      for(let n=r.min;n<=r.max;n++){
+        for(const q of M.terms(x,h,n,swapped))assert.ok(q.l>domain.min&&q.l<domain.max);
+        if(!h.infinite){
+          const ends=swapped?[h.min,h.max]:[n-h.max,n-h.min];
+          for(const l of ends)assert.ok(l>domain.min&&l<domain.max);
+        }
+      }
+    }
+  }
+});

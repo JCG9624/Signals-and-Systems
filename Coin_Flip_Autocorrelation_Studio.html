@@ -7,7 +7,7 @@
 <title>Coin Flip &amp; Autocorrelation Studio · Signals &amp; Systems</title>
 <style>
 :root{color-scheme:light;--ink:#19384a;--muted:#5d7383;--line:#dce6eb;--paper:#f3f7f8;--blue:#245b9a;--teal:#07837b;--red:#b54660;--gold:#bb7c20;--purple:#8553ac}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,select{border:1px solid #bfcfd8;border-radius:7px;background:#fff;color:var(--ink);padding:8px 11px}button{cursor:pointer;font-size:12px;font-weight:650}button:hover{background:#edf5f6}button:disabled{opacity:.44;cursor:default}button.primary{background:#006a64;border-color:#006a64;color:white}button.primary:hover{background:#005650}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #dca745;outline-offset:3px}input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer}button,input,select{touch-action:manipulation}[hidden]{display:none!important}header{max-width:1450px;margin:auto;padding:26px 28px 20px}.back{display:inline-block;color:var(--muted);font-size:12px;text-decoration:none;margin-bottom:15px}.back:hover{text-decoration:underline}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:10px;font-weight:750;color:var(--muted)}h1{font-size:clamp(28px,3.4vw,40px);line-height:1.15;letter-spacing:-.04em;margin:7px 0 10px}header p{max-width:850px;color:var(--muted);margin:0}main{max-width:1450px;margin:auto;padding:0 28px 30px}.workspace{display:grid;grid-template-columns:265px minmax(0,1fr);gap:16px;align-items:start}.sidebar,.stack{display:grid;gap:14px}.sidebar{position:sticky;top:12px}.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 3px 12px #19384a04}.card h2{font-size:17px;line-height:1.35;margin:0}.card h3{font-size:13px;margin:0 0 6px}.step{color:var(--teal);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}.heading,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.heading{align-items:flex-start}.buttons{display:flex;gap:7px;flex-wrap:wrap}.small{font-size:12px;color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}p{margin:7px 0}.field{display:block;font-size:12px;font-weight:650;margin-top:13px}.field select{display:block;width:100%;margin-top:5px;font-size:12px}.sidebar .buttons{margin-top:12px}.sidebar .buttons button{flex:1}.model{font:16px/1.8 Georgia,serif;background:#f4f8fa;border:1px solid #e0e9ee;border-radius:8px;padding:9px 11px;margin-top:10px}.callout{font-size:12px;border-left:3px solid #85b5b1;background:#f0f8f7;padding:10px 12px;margin-top:11px}.callout.gold{border-color:#c69442;background:#fdf8ed}.status-badge{font-size:11px;font-weight:650;background:#eef5f8;border:1px solid #d9e7ec;border-radius:20px;padding:4px 9px;color:var(--muted)}.coin-stage{display:grid;grid-template-columns:145px 1fr;gap:25px;align-items:center;margin:16px 0 12px}.coin-scene{height:142px;display:grid;place-items:center;perspective:650px}.coin{width:112px;height:112px;position:relative;border-radius:50%;transform-style:preserve-3d;box-shadow:0 12px 18px #b17d2520}.coin-face{position:absolute;inset:0;border-radius:50%;border:5px solid #d8aa54;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 32% 25%,#fff0bc,#edc775 65%,#d2a04a);box-shadow:inset 0 0 0 2px #fff0bf,inset 0 0 0 7px #bb852442;color:#684315}.coin-face strong{font:700 40px/1 Georgia,serif}.coin-face span{font-size:11px;letter-spacing:.09em;text-transform:uppercase;margin-top:7px}.coin-face.tail{transform:rotateY(180deg)}.coin.face-tail{transform:rotateY(180deg)}.coin.flipping{animation:coin-flip var(--flip-duration,350ms) ease-in-out}.coin-result{font-size:21px;font-weight:750;line-height:1.3}.coin-result.heads{color:var(--teal)}.coin-result.tails{color:var(--red)}.progress{height:6px;background:#e9eff2;border-radius:20px;overflow:hidden;margin-top:13px}.progress div{height:100%;background:var(--teal);width:0;transition:width .2s}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.stat{min-width:0;background:#f5f8fa;border:1px solid #e2eaef;border-radius:8px;padding:9px 10px}.stat span{display:block;font-size:10px;color:var(--muted)}.stat strong{display:block;font-size:18px;font-variant-numeric:tabular-nums;margin-top:2px}.stat.positive strong{color:var(--teal)}.stat.negative strong{color:var(--red)}.coin-strip{display:flex;gap:5px;overflow:auto;padding:10px 1px 6px;scrollbar-width:thin}.chip{flex:0 0 29px;text-align:center;color:var(--muted)}.chip b{display:grid;place-items:center;width:29px;height:29px;border:1px dashed #d2dce3;border-radius:50%;font-size:11px;font-weight:700;color:#8599a7;background:#fafcfd}.chip small{font-size:9px;display:block;margin-top:3px}.chip.heads b{border-style:solid;border-color:#9ccfc8;background:#e6f5f2;color:#08756c}.chip.tails b{border-style:solid;border-color:#ddb1bd;background:#fbeef1;color:#a03b55}.chip.latest b{outline:2px solid #bc923e;outline-offset:2px}.canvas{display:block;width:100%;height:190px;margin-top:9px;touch-action:pan-y}.canvas.pairs{height:280px}.canvas.correlation{height:280px}.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:9px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:18px;border-top:2.5px solid var(--c);display:inline-block}.legend i.dash{border-top-style:dashed}.caption{font-size:12px;color:var(--muted);padding-top:8px;border-top:1px solid #edf2f4;margin:9px 0 0}.lag-control{display:grid;grid-template-columns:minmax(100px,1fr) auto;gap:12px;align-items:center;margin-top:13px}.lag-control output{font:20px Georgia,serif;min-width:65px;text-align:right}.equation{font:17px/1.8 Georgia,"Times New Roman",serif;background:#f5f8fa;border:1px solid #e4ecf0;border-radius:8px;padding:9px 12px;margin-top:12px;overflow-wrap:anywhere}.pair-detail{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:10px}.pair-detail output{font:16px Georgia,serif}.pair-detail input{min-width:70px}.sum-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.fraction{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.35;text-align:center;margin:0 4px;min-width:25px}.fraction span:first-child{border-bottom:1px solid currentColor}.frac-label{font-size:12px;font-family:system-ui,sans-serif;color:var(--muted)}.repetition{margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}.repetition .row{justify-content:flex-start}.repetition select{font-size:12px;padding:6px}.table-wrap{overflow:auto}.table{border-collapse:collapse;width:100%;font-size:12px;margin-top:10px;font-variant-numeric:tabular-nums}.table td,.table th{text-align:right;padding:7px 10px;border-bottom:1px solid #e3ebf0;white-space:nowrap}.table th{background:#f4f8fa;color:var(--ink)}.table th:first-child,.table td:first-child{text-align:left}.table tr.selected{background:#fdf6e6}.questions summary{cursor:pointer;font-size:13px;font-weight:650}.questions ol{padding-left:19px;font-size:12px;color:var(--muted);margin-bottom:0}.questions li{margin:7px 0}footer{text-align:center;font-size:11px;color:var(--muted);padding:8px 20px 26px}.live{min-height:1.5em}.subscript{font-size:75%;vertical-align:sub}.teal{color:var(--teal)}.red{color:var(--red)}@keyframes coin-flip{0%{transform:translateY(0) rotateY(0deg)}45%{transform:translateY(-22px) rotateY(560deg)}100%{transform:translateY(0) rotateY(1080deg)}}@media(max-width:1000px){.workspace{grid-template-columns:230px minmax(0,1fr)}.card{padding:15px}.coin-stage{gap:12px;grid-template-columns:120px 1fr}.stats{grid-template-columns:1fr 1fr}.sum-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:740px){header{padding:20px 15px 18px}main{padding:0 10px 24px}.workspace{grid-template-columns:1fr}.sidebar{position:static;grid-template-columns:1fr 1fr}.sidebar .settings{grid-column:1/-1}.sidebar .model-card{grid-column:1/-1}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-top:8px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.canvas.pairs{height:265px}.canvas.correlation{height:250px}.stat{padding:8px}.stat strong{font-size:16px}.pair-detail{grid-template-columns:1fr}.pair-detail output{font-size:14px}.sum-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:430px){h1{font-size:29px}.coin-stage{grid-template-columns:105px 1fr;gap:8px}.coin{width:94px;height:94px}.coin-face strong{font-size:34px}.coin-scene{height:124px}.coin-result{font-size:18px}.coin-stage .buttons button{padding:7px 8px}.stats{grid-template-columns:1fr 1fr}.sum-stats{grid-template-columns:1fr 1fr 1fr}.sum-stats .stat span{font-size:9px}.equation{font-size:15px}.repetition .row{align-items:stretch}.settings-grid{gap:8px}}@media(prefers-reduced-motion:reduce){.coin.flipping{animation:none}.progress div{transition:none}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,select{border:1px solid #bfcfd8;border-radius:7px;background:#fff;color:var(--ink);padding:8px 11px}button{cursor:pointer;font-size:12px;font-weight:650}button:hover{background:#edf5f6}button:disabled{opacity:.44;cursor:default}button.primary{background:#006a64;border-color:#006a64;color:white}button.primary:hover{background:#005650}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #dca745;outline-offset:3px}input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer}button,input,select{touch-action:manipulation}[hidden]{display:none!important}header{max-width:1450px;margin:auto;padding:26px 28px 20px}.back{display:inline-block;color:var(--muted);font-size:12px;text-decoration:none;margin-bottom:15px}.back:hover{text-decoration:underline}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:10px;font-weight:750;color:var(--muted)}h1{font-size:clamp(28px,3.4vw,40px);line-height:1.15;letter-spacing:-.04em;margin:7px 0 10px}header p{max-width:850px;color:var(--muted);margin:0}main{max-width:1450px;margin:auto;padding:0 28px 30px}.workspace{display:grid;grid-template-columns:265px minmax(0,1fr);gap:16px;align-items:start}.sidebar,.stack{display:grid;gap:14px}.sidebar{position:sticky;top:12px}.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 3px 12px #19384a04}.card h2{font-size:17px;line-height:1.35;margin:0}.card h3{font-size:13px;margin:0 0 6px}.step{color:var(--teal);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}.heading,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.heading{align-items:flex-start}.buttons{display:flex;gap:7px;flex-wrap:wrap}.small{font-size:12px;color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}p{margin:7px 0}.field{display:block;font-size:12px;font-weight:650;margin-top:13px}.field select{display:block;width:100%;margin-top:5px;font-size:12px}.sidebar .buttons{margin-top:12px}.sidebar .buttons button{flex:1}.model{font:16px/1.8 Georgia,serif;background:#f4f8fa;border:1px solid #e0e9ee;border-radius:8px;padding:9px 11px;margin-top:10px}.callout{font-size:12px;border-left:3px solid #85b5b1;background:#f0f8f7;padding:10px 12px;margin-top:11px}.callout.gold{border-color:#c69442;background:#fdf8ed}.status-badge{font-size:11px;font-weight:650;background:#eef5f8;border:1px solid #d9e7ec;border-radius:20px;padding:4px 9px;color:var(--muted)}.coin-stage{display:grid;grid-template-columns:145px 1fr;gap:25px;align-items:center;margin:16px 0 12px}.coin-scene{height:142px;display:grid;place-items:center;perspective:650px}.coin{width:112px;height:112px;position:relative;border-radius:50%;transform-style:preserve-3d;box-shadow:0 12px 18px #b17d2520}.coin-face{position:absolute;inset:0;border-radius:50%;border:5px solid #d8aa54;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 32% 25%,#fff0bc,#edc775 65%,#d2a04a);box-shadow:inset 0 0 0 2px #fff0bf,inset 0 0 0 7px #bb852442;color:#684315}.coin-face strong{font:700 40px/1 Georgia,serif}.coin-face span{font-size:11px;letter-spacing:.09em;text-transform:uppercase;margin-top:7px}.coin-face.tail{transform:rotateY(180deg)}.coin.face-tail{transform:rotateY(180deg)}.coin.flipping{animation:coin-flip var(--flip-duration,350ms) ease-in-out}.coin-result{font-size:21px;font-weight:750;line-height:1.3}.coin-result.heads{color:var(--teal)}.coin-result.tails{color:var(--red)}.progress{height:6px;background:#e9eff2;border-radius:20px;overflow:hidden;margin-top:13px}.progress div{height:100%;background:var(--teal);width:0;transition:width .2s}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.stat{min-width:0;background:#f5f8fa;border:1px solid #e2eaef;border-radius:8px;padding:9px 10px}.stat span{display:block;font-size:10px;color:var(--muted)}.stat strong{display:block;font-size:18px;font-variant-numeric:tabular-nums;margin-top:2px}.stat.positive strong{color:var(--teal)}.stat.negative strong{color:var(--red)}.coin-strip{display:flex;gap:5px;overflow:auto;padding:10px 1px 6px;scrollbar-width:thin}.chip{flex:0 0 29px;text-align:center;color:var(--muted)}.chip b{display:grid;place-items:center;width:29px;height:29px;border:1px dashed #d2dce3;border-radius:50%;font-size:11px;font-weight:700;color:#8599a7;background:#fafcfd}.chip small{font-size:9px;display:block;margin-top:3px}.chip.heads b{border-style:solid;border-color:#9ccfc8;background:#e6f5f2;color:#08756c}.chip.tails b{border-style:solid;border-color:#ddb1bd;background:#fbeef1;color:#a03b55}.chip.latest b{outline:2px solid #bc923e;outline-offset:2px}.canvas{display:block;width:100%;height:190px;margin-top:9px;touch-action:pan-y}.canvas.pairs{height:280px}.canvas.correlation{height:280px}.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:9px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:18px;border-top:2.5px solid var(--c);display:inline-block}.legend i.dash{border-top-style:dashed}.caption{font-size:12px;color:var(--muted);padding-top:8px;border-top:1px solid #edf2f4;margin:9px 0 0}.lag-control{display:grid;grid-template-columns:minmax(100px,1fr) auto;gap:12px;align-items:center;margin-top:13px}.lag-control output{font:20px Georgia,serif;min-width:65px;text-align:right}.equation{font:17px/1.8 Georgia,"Times New Roman",serif;background:#f5f8fa;border:1px solid #e4ecf0;border-radius:8px;padding:9px 12px;margin-top:12px;overflow-wrap:anywhere}.sum-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.fraction{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.35;text-align:center;margin:0 4px;min-width:25px}.fraction span:first-child{border-bottom:1px solid currentColor}.frac-label{font-size:12px;font-family:system-ui,sans-serif;color:var(--muted)}.repetition{margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}.repetition .row{justify-content:flex-start}.repetition select{font-size:12px;padding:6px}.table-wrap{overflow:auto}.table{border-collapse:collapse;width:100%;font-size:12px;margin-top:10px;font-variant-numeric:tabular-nums}.table td,.table th{text-align:right;padding:7px 10px;border-bottom:1px solid #e3ebf0;white-space:nowrap}.table th{background:#f4f8fa;color:var(--ink)}.table th:first-child,.table td:first-child{text-align:left}.table tr.selected{background:#fdf6e6}.questions summary{cursor:pointer;font-size:13px;font-weight:650}.questions ol{padding-left:19px;font-size:12px;color:var(--muted);margin-bottom:0}.questions li{margin:7px 0}footer{text-align:center;font-size:11px;color:var(--muted);padding:8px 20px 26px}.live{min-height:1.5em}.subscript{font-size:75%;vertical-align:sub}.teal{color:var(--teal)}.red{color:var(--red)}@keyframes coin-flip{0%{transform:translateY(0) rotateY(0deg)}45%{transform:translateY(-22px) rotateY(560deg)}100%{transform:translateY(0) rotateY(1080deg)}}@media(max-width:1000px){.workspace{grid-template-columns:230px minmax(0,1fr)}.card{padding:15px}.coin-stage{gap:12px;grid-template-columns:120px 1fr}.stats{grid-template-columns:1fr 1fr}.sum-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:740px){header{padding:20px 15px 18px}main{padding:0 10px 24px}.workspace{grid-template-columns:1fr}.sidebar{position:static;grid-template-columns:1fr 1fr}.sidebar .settings{grid-column:1/-1}.sidebar .model-card{grid-column:1/-1}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-top:8px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.canvas.pairs{height:265px}.canvas.correlation{height:250px}.stat{padding:8px}.stat strong{font-size:16px}.sum-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:430px){h1{font-size:29px}.coin-stage{grid-template-columns:105px 1fr;gap:8px}.coin{width:94px;height:94px}.coin-face strong{font-size:34px}.coin-scene{height:124px}.coin-result{font-size:18px}.coin-stage .buttons button{padding:7px 8px}.stats{grid-template-columns:1fr 1fr}.sum-stats{grid-template-columns:1fr 1fr 1fr}.sum-stats .stat span{font-size:9px}.equation{font-size:15px}.repetition .row{align-items:stretch}.settings-grid{gap:8px}}@media(prefers-reduced-motion:reduce){.coin.flipping{animation:none}.progress div{transition:none}}
 </style>
 </head>
 <body>
@@ -27,13 +27,11 @@
 <canvas id="sequencePlot" class="canvas" role="img" aria-label="Revealed coin flip sequence with sample indices fixed throughout the animation"></canvas><p class="caption">Filled stems are revealed samples. Empty positions are still unknown. N below counts the flips revealed so far.</p>
 </section>
 <section class="card">
-<div class="heading"><div><div class="step">2 · Align, multiply and count</div><h2>Build the sum at lag k</h2></div><span id="availablePairs" class="status-badge">No pairs yet</span></div>
+<div class="heading"><div><div class="step">2 · Align, multiply and count</div><h2>Compare samples at lag k</h2></div><span id="availablePairs" class="status-badge">No pairs yet</span></div>
 <div class="lag-control"><input id="lag" type="range" min="0" max="19" step="1" value="1" aria-label="Autocorrelation lag k"><output id="lagValue" for="lag">k = 1</output></div>
 <div class="legend"><span><i style="--c:var(--blue)"></i>w[n]</span><span><i style="--c:var(--purple)"></i>w[n − k]</span><span><i style="--c:var(--teal)"></i>Equal signs · product +1</span><span><i style="--c:var(--red)"></i>Opposite signs · product −1</span></div>
 <canvas id="pairsPlot" class="canvas pairs" role="img" aria-label="Two aligned copies of the record and their signed products at the selected lag"></canvas>
-<div class="row"><div class="buttons"><button id="scanPairs">Animate the sum</button><button id="completeSum" disabled>Use all pairs</button></div><span class="tiny" id="pairScanStatus">Reveal samples to build the sum.</span></div>
-<label class="field" for="inspectPair">Pairs included in the sum</label><div class="pair-detail"><input id="inspectPair" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Pairs included in the sum"><output id="pairReadout">No overlapping sample pairs yet.</output></div>
-<div class="stats sum-stats"><div class="stat positive"><span>Equal-sign pairs included</span><strong id="positivePairs">0</strong></div><div class="stat negative"><span>Opposite-sign pairs included</span><strong id="negativePairs">0</strong></div><div class="stat"><span>Sum of included products</span><strong id="productSum">—</strong></div></div>
+<div class="stats sum-stats"><div class="stat positive"><span>Equal-sign pairs</span><strong id="positivePairs">0</strong></div><div class="stat negative"><span>Opposite-sign pairs</span><strong id="negativePairs">0</strong></div><div class="stat"><span>Sum of products</span><strong id="productSum">—</strong></div></div>
 <div class="equation">R̂<sub>WW</sub>[k] = <span class="fraction"><span>Σ w[n]w[n − k]</span><span>N − k</span></span><span class="frac-label"> · sum from n = k to N − 1</span><br><span id="estimateEquation">At least k + 1 revealed flips are needed.</span></div>
 <p class="caption" id="lagExplanation">Positive k shifts the second row to the right. Only pairs with two observed samples contribute.</p>
 </section>
@@ -55,19 +53,13 @@ globalThis.CoinCorrelationMath=(()=>{
   function validRecord(w){if(!Array.isArray(w)||w.some(v=>v!==1&&v!==-1))throw Error('Use a sequence of +1 and −1 values.');}
   function pairs(w,k){validRecord(w);if(!Number.isInteger(k)||k<0)throw Error('The lag must be a nonnegative integer.');const out=[];for(let n=k;n<w.length;n++)out.push({n,m:n-k,a:w[n],b:w[n-k],product:w[n]*w[n-k]});return out;}
   function estimate(w,k){const rows=pairs(w,k),count=rows.length,positive=rows.filter(q=>q.product===1).length,negative=count-positive,sum=positive-negative;return {lag:k,count,positive,negative,sum,value:count?sum/count:null};}
-  function accumulation(w,k,count=null){
-    const rows=pairs(w,k),total=rows.length,included=count===null?total:count;
-    if(!Number.isInteger(included)||included<0||included>total)throw Error('Invalid number of included pairs.');
-    const selected=rows.slice(0,included),positive=selected.filter(q=>q.product===1).length,negative=included-positive,sum=positive-negative;
-    return {total,included,positive,negative,sum,contribution:total?sum/total:null,complete:total>0&&included===total};
-  }
   function autocorrelation(w,maxLag=w.length-1){if(!Number.isInteger(maxLag)||maxLag<0)return [];return Array.from({length:maxLag+1},(_,k)=>estimate(w,k));}
   function stats(w){validRecord(w);const count=w.length,heads=w.filter(v=>v===1).length,tails=count-heads;return {count,heads,tails,mean:count?(heads-tails)/count:null,energy:count};}
   function generate(length,bit){if(!Number.isInteger(length)||length<1||length>10000)throw Error('Invalid record length.');return Array.from({length},()=>{const b=bit();if(b!==0&&b!==1)throw Error('The generator must return a fair bit, 0 or 1.');return b?1:-1;});}
   function ensemble(length){if(!Number.isInteger(length)||length<1)throw Error('Invalid record length.');return {length,count:0,sums:Array(length).fill(0)};}
   function addRecord(acc,w){if(w.length!==acc.length)throw Error('All records must have the same length.');const values=autocorrelation(w);for(const q of values)acc.sums[q.lag]+=q.value;acc.count++;return acc;}
   function averages(acc){return acc.sums.map(v=>acc.count?v/acc.count:null);}
-  return {NOTES,pairs,estimate,accumulation,autocorrelation,stats,generate,ensemble,addRecord,averages};
+  return {NOTES,pairs,estimate,autocorrelation,stats,generate,ensemble,addRecord,averages};
 })();
 </script>
 <script id="coin-ui">
@@ -76,28 +68,26 @@ globalThis.CoinCorrelationMath=(()=>{
   const M=CoinCorrelationMath,$=id=>document.getElementById(id);
   const C={ink:'#19384a',muted:'#5d7383',line:'#e7eef2',blue:'#245b9a',purple:'#8553ac',teal:'#07837b',red:'#b54660',gold:'#bb7c20',ghost:'#d7e2e8'};
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-  let values=[],revealed=0,length=20,lag=1,inspect=null,includedPairs=null,notes=false;
-  let playing=false,busy=false,scanning=false,repeating=false,pending=false;
-  let tossTimer=null,nextTimer=null,pairTimer=null,ensembleTimer=null,average=M.ensemble(length),repeatTarget=100;
+  let values=[],revealed=0,length=20,lag=1,notes=false;
+  let playing=false,busy=false,repeating=false,pending=false;
+  let tossTimer=null,nextTimer=null,ensembleTimer=null,average=M.ensemble(length),repeatTarget=100;
   const fmt=(v,d=3)=>v===null?'—':Math.abs(v)<1e-12?'0':Number(v.toFixed(d)).toString();
   const signed=v=>v===1?'+1':'−1';
-  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
   const observed=()=>values.slice(0,revealed);
   function randomRecord(n){const bytes=new Uint8Array(n);crypto.getRandomValues(bytes);let i=0;return M.generate(n,()=>bytes[i++]&1);}
   function request(){if(!pending){pending=true;requestAnimationFrame(render);}}
-  function stopScan(){clearTimeout(pairTimer);pairTimer=null;scanning=false;}
   function stopFlip(){clearTimeout(tossTimer);clearTimeout(nextTimer);tossTimer=nextTimer=null;playing=busy=false;$('coin').classList.remove('flipping');}
   function stopAverage(){clearTimeout(ensembleTimer);ensembleTimer=null;repeating=false;}
   function resetRecord(useNotes=false,reuse=false){
-    stopFlip();stopScan();stopAverage();
+    stopFlip();stopAverage();
     notes=useNotes;if(notes)length=20;else length=Number($('recordLength').value);
     if(!reuse)values=notes?Array.from(M.NOTES):randomRecord(length);
-    revealed=0;lag=Math.min(lag,length-1);inspect=null;includedPairs=null;average=M.ensemble(length);
+    revealed=0;lag=Math.min(lag,length-1);average=M.ensemble(length);
     $('recordLength').value=String(length);request();
   }
   function toss(){
     if(busy||revealed>=length){playing=false;request();return;}
-    stopScan();includedPairs=null;busy=true;
+    busy=true;
     const period=Number($('speed').value),duration=reduced.matches?0:Math.max(100,Math.min(360,period*.55));
     $('coin').style.setProperty('--flip-duration',duration+'ms');$('coin').classList.add('flipping');request();
     tossTimer=setTimeout(()=>{
@@ -112,28 +102,10 @@ globalThis.CoinCorrelationMath=(()=>{
     if(revealed===length)resetRecord(notes,true);
     playing=true;if(!busy)toss();request();
   }
-  function scan(){
-    const rows=M.pairs(observed(),lag);
-    if(!rows.length)return;
-    if(scanning){stopScan();request();return;}
-    if(playing){playing=false;clearTimeout(nextTimer);nextTimer=null;}
-    if(includedPairs===null||includedPairs>=rows.length)includedPairs=0;
-    scanning=true;request();
-    function advance(){
-      if(!scanning)return;
-      const current=M.pairs(observed(),lag);
-      if(!current.length){stopScan();includedPairs=null;request();return;}
-      includedPairs=Math.min(includedPairs+1,current.length);
-      if(includedPairs===current.length){stopScan();includedPairs=null;}
-      request();
-      if(scanning)pairTimer=setTimeout(advance,Math.max(160,Number($('speed').value)*.65));
-    }
-    pairTimer=setTimeout(advance,Math.max(160,Number($('speed').value)*.65));
-  }
   function repeatExperiments(){
     if(repeating){stopAverage();request();return;}
     if(revealed!==length||busy)return;
-    stopScan();includedPairs=null;average=M.ensemble(length);repeating=true;repeatTarget=Number($('repeatCount').value);
+    average=M.ensemble(length);repeating=true;repeatTarget=Number($('repeatCount').value);
     const batch=Math.max(1,Math.ceil(repeatTarget/125));
     function advance(){
       if(!repeating)return;
@@ -174,10 +146,9 @@ globalThis.CoinCorrelationMath=(()=>{
     text(p,'Sample index n',(p.left+p.right)/2,p.h-4);
     p.el.setAttribute('aria-label','Observed sequence: '+w.length+' of '+length+' flips revealed; '+(w.length?w.map(signed).join(', '):'no samples yet')+'.');
   }
-  function pairsPlot(w,rows,included){
+  function pairsPlot(w,rows){
     const p=canvas('pairsPlot',280),x=n=>p.left+(n+.5)/length*(p.right-p.left),centres=[47,126,205],scale=22;
-    const c=p.ctx,has=rows.length>0&&included>0;
-    if(has){c.fillStyle='#fbf4e5';c.fillRect(x(inspect)-(p.right-p.left)/length/2,15,(p.right-p.left)/length,p.h-40);}
+    const c=p.ctx;
     if(lag>0){c.fillStyle='#f2f5f7';c.fillRect(p.left,94,Math.min(lag,length)/length*(p.right-p.left),59);}
     centres.forEach((middle,i)=>{
       stroke(p,p.left,middle,p.right,middle,'#aebfca');
@@ -189,11 +160,10 @@ globalThis.CoinCorrelationMath=(()=>{
       const m=n-lag;
       if(m>=0&&m<w.length){stroke(p,x(n),centres[1],x(n),centres[1]-w[m]*scale,C.purple,1.3);dot(p,x(n),centres[1]-w[m]*scale,C.purple,length>25?2:3);}
     }
-    for(const q of rows){const color=q.n<lag+included?(q.product===1?C.teal:C.red):C.ghost;stroke(p,x(q.n),centres[2],x(q.n),centres[2]-q.product*scale,color,1.5);dot(p,x(q.n),centres[2]-q.product*scale,color,length>25?2.2:3.3);}
-    if(has){const q=rows.find(row=>row.n===inspect);if(q){dot(p,x(q.n),centres[0]-q.a*scale,C.gold,5,true);dot(p,x(q.n),centres[1]-q.b*scale,C.gold,5,true);dot(p,x(q.n),centres[2]-q.product*scale,C.gold,5,true);}}
+    for(const q of rows){const color=q.product===1?C.teal:C.red;stroke(p,x(q.n),centres[2],x(q.n),centres[2]-q.product*scale,color,1.5);dot(p,x(q.n),centres[2]-q.product*scale,color,length>25?2.2:3.3);}
     for(const n of indexTicks(length,p.w<450?5:12))text(p,n,x(n),p.h-21);
     text(p,'Aligned sample index n',(p.left+p.right)/2,p.h-4);
-    p.el.setAttribute('aria-label','Lag '+lag+': '+included+' of '+rows.length+' observed sample pairs included in the sum. Upper row w[n], middle row w[n minus '+lag+'], lower row products. Grey products have not yet been included.');
+    p.el.setAttribute('aria-label','Lag '+lag+': '+rows.length+' observed sample pairs. Upper row w[n], middle row w[n minus '+lag+'], lower row products.');
   }
   function correlationPlot(estimates,means){
     const p=canvas('correlationPlot',280),K=Math.min(length-1,Math.max(10,lag)),top=20,bottom=p.h-37,x=k=>p.left+(k+K+.6)/(2*K+1.2)*(p.right-p.left),y=v=>bottom-(v+1.15)/2.3*(bottom-top);
@@ -216,8 +186,6 @@ globalThis.CoinCorrelationMath=(()=>{
   function render(){
     pending=false;
     const w=observed(),stats=M.stats(w),rows=M.pairs(w,lag),q=M.estimate(w,lag),estimates=M.autocorrelation(w,length-1),means=M.averages(average);
-    const included=includedPairs===null?rows.length:clamp(includedPairs,0,rows.length),partial=M.accumulation(w,lag,included);
-    inspect=included?lag+included-1:null;
     $('flipCount').textContent=revealed+' of '+length+' flips';
     $('recordProgress').style.width=100*revealed/length+'%';
     $('recordSource').textContent=notes?'Notes example: the fixed 20-flip record. Replay it or generate a new random record.':'New independent fair-coin simulation. Replay keeps this same record.';
@@ -228,20 +196,14 @@ globalThis.CoinCorrelationMath=(()=>{
     if(busy){result.textContent='Flipping…';$('coin').setAttribute('aria-label','Coin in flight');}
     else if(revealed){const v=w.at(-1);result.textContent=(v===1?'Heads · +1':'Tails · −1')+' at n = '+(revealed-1);result.classList.add(v===1?'heads':'tails');$('coin').classList.toggle('face-tail',v===-1);$('coin').setAttribute('aria-label',v===1?'Last flip heads, plus one':'Last flip tails, minus one');}
     else{result.textContent='Ready to flip';$('coin').classList.remove('face-tail');$('coin').setAttribute('aria-label','Coin ready to flip');}
-    $('flipInstruction').textContent=revealed===length?'Record complete. Inspect the sample pairs or repeat independent experiments.':notes?'Reveal the fixed example from the notes, one flip at a time.':'Each revealed sample contributes to the estimates at every available lag.';
+    $('flipInstruction').textContent=revealed===length?'Record complete. Change the lag or repeat independent experiments.':notes?'Reveal the fixed example from the notes, one flip at a time.':'Each revealed sample contributes to the estimates at every available lag.';
     $('headCount').textContent=stats.heads;$('tailCount').textContent=stats.tails;$('sampleMean').textContent=fmt(stats.mean);$('recordEnergy').textContent=stats.energy;
     $('coinStrip').innerHTML=values.map((v,n)=>'<span class="chip '+(n<revealed?(v===1?'heads':'tails'):'')+(n===revealed-1?' latest':'')+'" aria-label="n = '+n+', '+(n<revealed?(v===1?'heads plus one':'tails minus one'):'unrevealed')+'"><b>'+(n<revealed?signed(v):'?')+'</b><small>'+n+'</small></span>').join('');
     $('lag').max=length-1;$('lag').value=lag;$('lagValue').textContent='k = '+lag;
     $('availablePairs').textContent=q.count?q.count+' overlapping '+(q.count===1?'pair':'pairs'):'No pairs yet';
-    $('inspectPair').disabled=!rows.length||busy||repeating;$('inspectPair').min=0;$('inspectPair').max=rows.length;$('inspectPair').value=included;
-    $('scanPairs').disabled=!rows.length||busy||repeating;$('scanPairs').textContent=scanning?'Pause sum':included<rows.length?'Continue sum':'Animate the sum';
-    $('completeSum').disabled=!rows.length||included===rows.length||busy||repeating;
-    const chosen=rows.find(a=>a.n===inspect);
-    $('pairReadout').textContent=chosen?'Last added: w['+chosen.n+'] × w['+chosen.m+'] = ('+signed(chosen.a)+') × ('+signed(chosen.b)+') = '+signed(chosen.product):rows.length?'No products added yet.':'No overlapping sample pairs yet.';
-    $('pairScanStatus').textContent=rows.length?included+' of '+rows.length+' pairs included · k = '+lag+' stays fixed.':'Reveal at least '+(lag+1)+' flips for this lag.';
-    $('positivePairs').textContent=partial.positive;$('negativePairs').textContent=partial.negative;$('productSum').textContent=q.count?partial.sum:'—';
-    $('estimateEquation').innerHTML=q.count?(partial.complete?'At k = '+lag+': &nbsp; R̂<sub>WW</sub>['+lag+']':'Partial contribution at k = '+lag)+' = <span class="fraction"><span>'+partial.positive+' − '+partial.negative+'</span><span>'+q.count+'</span></span> = <span class="fraction"><span>'+partial.sum+'</span><span>'+q.count+'</span></span> = <b>'+fmt(partial.contribution,4)+'</b>'+(partial.complete?'':'<br><span class="frac-label">'+included+' of '+q.count+' products added. The denominator N − k = '+q.count+' stays fixed.</span>'):'N = '+revealed+'. Reveal at least k + 1 = '+(lag+1)+' flips to estimate this lag.';
-    $('lagExplanation').textContent=(lag===0?'At zero lag every product is w[n]² = 1. Adding all N products gives an average of 1.':'The lag k = '+lag+' fixes the shift. The sum runs from n = '+lag+' to N − 1.')+' Animate the sum or move the lower slider to add products from left to right. Grey products are not yet included.';
+    $('positivePairs').textContent=q.positive;$('negativePairs').textContent=q.negative;$('productSum').textContent=q.count?q.sum:'—';
+    $('estimateEquation').innerHTML=q.count?'At k = '+lag+': &nbsp; R̂<sub>WW</sub>['+lag+'] = <span class="fraction"><span>'+q.positive+' − '+q.negative+'</span><span>'+q.count+'</span></span> = <span class="fraction"><span>'+q.sum+'</span><span>'+q.count+'</span></span> = <b>'+fmt(q.value,4)+'</b>':'N = '+revealed+'. Reveal at least k + 1 = '+(lag+1)+' flips to estimate this lag.';
+    $('lagExplanation').textContent=lag===0?'At zero lag every sample is multiplied by itself: w[n]² = 1. The sum is N, and the average is 1.':'At k = '+lag+', the second row shifts right by '+lag+' samples. The sum includes all overlapping pairs, from n = '+lag+' to N − 1.';
     $('ensembleLegend').hidden=average.count===0;
     $('correlationCaption').textContent='N = '+revealed+' observed flips. Negative-lag estimates mirror positive-lag estimates. The gold outline marks k = '+lag+'.'+(average.count?' The teal curve averages '+average.count+' complete records, each with '+length+' flips.':'');
     $('finiteRecordNote').textContent=notes&&lag===7&&revealed===20?'Notes example: k = 7 uses 13 pairs and gives −7/13 ≈ −0.538. This chance alignment is compatible with independent fair coin flips.':q.count===1&&lag>0?'Only one pair remains at this lag. Its estimate must be +1 or −1, even for an independent fair-coin model.':'A short record can show sizeable estimated correlations. Large lags use fewer pairs, so their estimates are especially variable.';
@@ -250,7 +212,7 @@ globalThis.CoinCorrelationMath=(()=>{
     $('ensembleStatus').textContent=average.count?(repeating?'Averaging: ':'Average of ')+average.count+' / '+repeatTarget+' independent records of '+length+' flips. '+(repeating?'Watch the teal estimate develop.':'The remaining fluctuations are sampling variability.'):revealed===length?'Ready to average fresh independent records. The displayed record is kept for comparison.':'Complete the current record to enable this experiment.';
     const maxTable=Math.min(length-1,Math.max(10,lag));
     $('correlationTable').innerHTML=estimates.slice(0,maxTable+1).map(a=>'<tr'+(a.lag===lag?' class="selected"':'')+'><td>'+a.lag+'</td><td>'+a.count+'</td><td>'+(a.count?a.sum:'—')+'</td><td>'+fmt(a.value,5)+'</td><td>'+(a.lag===0?1:0)+'</td><td>'+fmt(means[a.lag],5)+'</td></tr>').join('');
-    sequencePlot(w);pairsPlot(w,rows,included);correlationPlot(estimates,means);
+    sequencePlot(w);pairsPlot(w,rows);correlationPlot(estimates,means);
   }
   $('recordLength').addEventListener('change',()=>resetRecord(false));
   $('newRecord').addEventListener('click',()=>resetRecord(false));
@@ -258,16 +220,13 @@ globalThis.CoinCorrelationMath=(()=>{
   $('notesExample').addEventListener('click',()=>resetRecord(true));
   $('play').addEventListener('click',togglePlay);
   $('flipOne').addEventListener('click',()=>{playing=false;clearTimeout(nextTimer);nextTimer=null;toss();});
-  $('showAll').addEventListener('click',()=>{stopFlip();stopScan();includedPairs=null;revealed=length;request();});
+  $('showAll').addEventListener('click',()=>{stopFlip();revealed=length;request();});
   $('generateInstant').addEventListener('click',()=>{resetRecord(false);revealed=length;request();});
-  $('lag').addEventListener('input',()=>{stopScan();lag=Number($('lag').value);includedPairs=null;request();});
-  $('inspectPair').addEventListener('input',()=>{stopFlip();stopScan();includedPairs=Number($('inspectPair').value);request();});
-  $('scanPairs').addEventListener('click',scan);
-  $('completeSum').addEventListener('click',()=>{stopScan();includedPairs=null;request();});
+  $('lag').addEventListener('input',()=>{lag=Number($('lag').value);request();});
   $('repeat').addEventListener('click',repeatExperiments);
   $('clearAverage').addEventListener('click',()=>{stopAverage();average=M.ensemble(length);request();});
   window.addEventListener('resize',request);
-  window.addEventListener('pagehide',()=>{stopFlip();stopScan();stopAverage();});
+  window.addEventListener('pagehide',()=>{stopFlip();stopAverage();});
   resetRecord(false);
 })();
 </script>

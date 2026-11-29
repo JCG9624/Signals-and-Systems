@@ -19,33 +19,67 @@ test('ZOH is constant on the correct half-open intervals, also for negative time
   for(let n=-10;n<=10;n++)for(const fraction of [0,.1,.5,.999999])near(M.heldValue(p,(n+fraction)/p.sampling),M.value(p,n/p.sampling));
   for(let n=-10;n<=10;n++)near(M.heldValue(p,(n+1)/p.sampling),M.value(p,(n+1)/p.sampling));
 });
-test('interpolating FOH passes through every sample, including negative-time samples',()=>{
+test('noncausal interpolation passes through every sample, including negative-time samples',()=>{
   for(const signal of ['cosine','two','sinc','sinc2'])for(const sampling of [.5,3.7,32]) {
     const p={...base,signal,sampling,frequency:1.35,phase:37};
-    for(let n=-12;n<=12;n++)near(M.firstOrderHeldValue(p,n/sampling),M.value(p,n/sampling));
+    for(let n=-12;n<=12;n++)near(M.linearInterpolatedValue(p,n/sampling),M.value(p,n/sampling));
   }
 });
-test('FOH follows the straight segment between consecutive samples without overshoot',()=>{
+test('noncausal interpolation follows the straight segment between consecutive samples without overshoot',()=>{
   for(const signal of ['cosine','two','sinc','sinc2'])for(const sampling of [.5,3.7,32]) {
     const p={...base,signal,sampling,frequency:1.35,phase:37};
     for(let n=-10;n<=10;n++) {
       const a=M.value(p,n/sampling),b=M.value(p,(n+1)/sampling);
       for(const fraction of [.125,.5,.9,.999]) {
-        const actual=M.firstOrderHeldValue(p,(n+fraction)/sampling);
+        const actual=M.linearInterpolatedValue(p,(n+fraction)/sampling);
         near(actual,(1-fraction)*a+fraction*b);
         assert.ok(actual>=Math.min(a,b)-1e-10&&actual<=Math.max(a,b)+1e-10);
       }
     }
   }
 });
-test('FOH is continuous at sampling instants while ZOH can jump',()=>{
+test('noncausal interpolation is continuous at sampling instants while ZOH can jump',()=>{
   const p={...base,frequency:1.7,sampling:3.7,phase:23},eps=1e-8/p.sampling;
   for(let n=-10;n<=10;n++) {
     const t=n/p.sampling,value=M.value(p,t);
-    near(M.firstOrderHeldValue(p,t-eps),value,1e-7);
-    near(M.firstOrderHeldValue(p,t+eps),value,1e-7);
+    near(M.linearInterpolatedValue(p,t-eps),value,1e-7);
+    near(M.linearInterpolatedValue(p,t+eps),value,1e-7);
   }
   assert.ok(Math.abs(M.heldValue(p,1/p.sampling-eps)-M.heldValue(p,1/p.sampling))>.1);
+});
+test('causal FOH accesses exactly the current and previous sample, never a future sample',()=>{
+  const p={...base,sampling:3.7};
+  for(let n=-12;n<=12;n++)for(const fraction of [0,.1,.5,.999]) {
+    const accessed=[];
+    const sample=k=>{accessed.push(k);assert.ok(k<=n);return k*k-.3*k;};
+    const actual=M.causalFirstOrderHeldValue(p,(n+fraction)/p.sampling,sample);
+    assert.deepEqual(accessed,[n,n-1]);
+    near(actual,sample(n)+fraction*(sample(n)-sample(n-1)));
+  }
+});
+test('causal FOH reproduces an affine sequence exactly without reset jumps',()=>{
+  const p={...base,sampling:3.7};
+  for(const [slope,offset] of [[0,2],[3,-2],[-.7,1.3]])for(const t of [-3,-.73,0,.21,2]) {
+    near(M.causalFirstOrderHeldValue(p,t,n=>slope*n+offset),slope*t*p.sampling+offset);
+  }
+});
+test('causal FOH extrapolates the backward-difference slope and may overshoot',()=>{
+  const p={...base,sampling:4};
+  for(const fraction of [0,.25,.5,.999])near(M.causalFirstOrderHeldValue(p,fraction/4),1+fraction);
+  assert.ok(M.causalFirstOrderHeldValue(p,.2)>1.5);
+  near(M.causalFirstOrderHeldValue(p,.25),0);
+});
+test('causal FOH jump equals the second backward difference at each sample',()=>{
+  for(const signal of ['cosine','two','sinc','sinc2']) {
+    const p={...base,signal,sampling:3.7,phase:23};
+    for(let n=-10;n<=10;n++) {
+      const current=M.value(p,n/p.sampling),previous=M.value(p,(n-1)/p.sampling),older=M.value(p,(n-2)/p.sampling);
+      const right=M.causalFirstOrderHeldValue(p,n/p.sampling),left=M.causalFirstOrderHeldValue(p,(n-1e-8)/p.sampling);
+      near(right,current);
+      near(left,2*previous-older,1e-7);
+      near(right-left,current-2*previous+older,1e-7);
+    }
+  }
 });
 test('folding a 5 Hz cosine at 6 Hz keeps the correct phase',()=>{
   const p={...base,frequency:5,sampling:6,phase:25},r=M.reconstructor(p);

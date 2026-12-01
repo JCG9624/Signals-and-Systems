@@ -8,6 +8,9 @@
 <style>
 :root{color-scheme:light;--ink:#19384a;--muted:#5d7383;--line:#dce6eb;--paper:#f3f7f8;--blue:#245b9a;--teal:#07837b;--red:#b54660;--gold:#bb7c20;--purple:#8553ac}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,select{border:1px solid #bfcfd8;border-radius:7px;background:#fff;color:var(--ink);padding:8px 11px}button{cursor:pointer;font-size:12px;font-weight:650}button:hover{background:#edf5f6}button:disabled{opacity:.44;cursor:default}button.primary{background:#006a64;border-color:#006a64;color:white}button.primary:hover{background:#005650}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #dca745;outline-offset:3px}input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer}button,input,select{touch-action:manipulation}[hidden]{display:none!important}header{max-width:1450px;margin:auto;padding:26px 28px 20px}.back{display:inline-block;color:var(--muted);font-size:12px;text-decoration:none;margin-bottom:15px}.back:hover{text-decoration:underline}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:10px;font-weight:750;color:var(--muted)}h1{font-size:clamp(28px,3.4vw,40px);line-height:1.15;letter-spacing:-.04em;margin:7px 0 10px}header p{max-width:850px;color:var(--muted);margin:0}main{max-width:1450px;margin:auto;padding:0 28px 30px}.workspace{display:grid;grid-template-columns:265px minmax(0,1fr);gap:16px;align-items:start}.sidebar,.stack{display:grid;gap:14px}.sidebar{position:sticky;top:12px}.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 3px 12px #19384a04}.card h2{font-size:17px;line-height:1.35;margin:0}.card h3{font-size:13px;margin:0 0 6px}.step{color:var(--teal);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}.heading,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.heading{align-items:flex-start}.buttons{display:flex;gap:7px;flex-wrap:wrap}.small{font-size:12px;color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}p{margin:7px 0}.field{display:block;font-size:12px;font-weight:650;margin-top:13px}.field select{display:block;width:100%;margin-top:5px;font-size:12px}.sidebar .buttons{margin-top:12px}.sidebar .buttons button{flex:1}.model{font:16px/1.8 Georgia,serif;background:#f4f8fa;border:1px solid #e0e9ee;border-radius:8px;padding:9px 11px;margin-top:10px}.callout{font-size:12px;border-left:3px solid #85b5b1;background:#f0f8f7;padding:10px 12px;margin-top:11px}.callout.gold{border-color:#c69442;background:#fdf8ed}.status-badge{font-size:11px;font-weight:650;background:#eef5f8;border:1px solid #d9e7ec;border-radius:20px;padding:4px 9px;color:var(--muted)}.coin-stage{display:grid;grid-template-columns:145px 1fr;gap:25px;align-items:center;margin:16px 0 12px}.coin-scene{height:142px;display:grid;place-items:center;perspective:650px}.coin{width:112px;height:112px;position:relative;border-radius:50%;transform-style:preserve-3d;box-shadow:0 12px 18px #b17d2520}.coin-face{position:absolute;inset:0;border-radius:50%;border:5px solid #d8aa54;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 32% 25%,#fff0bc,#edc775 65%,#d2a04a);box-shadow:inset 0 0 0 2px #fff0bf,inset 0 0 0 7px #bb852442;color:#684315}.coin-face strong{font:700 40px/1 Georgia,serif}.coin-face span{font-size:11px;letter-spacing:.09em;text-transform:uppercase;margin-top:7px}.coin-face.tail{transform:rotateY(180deg)}.coin.face-tail{transform:rotateY(180deg)}.coin.flipping{animation:coin-flip var(--flip-duration,350ms) ease-in-out}.coin-result{font-size:21px;font-weight:750;line-height:1.3}.coin-result.heads{color:var(--teal)}.coin-result.tails{color:var(--red)}.progress{height:6px;background:#e9eff2;border-radius:20px;overflow:hidden;margin-top:13px}.progress div{height:100%;background:var(--teal);width:0;transition:width .2s}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.stat{min-width:0;background:#f5f8fa;border:1px solid #e2eaef;border-radius:8px;padding:9px 10px}.stat span{display:block;font-size:10px;color:var(--muted)}.stat strong{display:block;font-size:18px;font-variant-numeric:tabular-nums;margin-top:2px}.stat.positive strong{color:var(--teal)}.stat.negative strong{color:var(--red)}.coin-strip{display:flex;gap:5px;overflow:auto;padding:10px 1px 6px;scrollbar-width:thin}.chip{flex:0 0 29px;text-align:center;color:var(--muted)}.chip b{display:grid;place-items:center;width:29px;height:29px;border:1px dashed #d2dce3;border-radius:50%;font-size:11px;font-weight:700;color:#8599a7;background:#fafcfd}.chip small{font-size:9px;display:block;margin-top:3px}.chip.heads b{border-style:solid;border-color:#9ccfc8;background:#e6f5f2;color:#08756c}.chip.tails b{border-style:solid;border-color:#ddb1bd;background:#fbeef1;color:#a03b55}.chip.latest b{outline:2px solid #bc923e;outline-offset:2px}.canvas{display:block;width:100%;height:190px;margin-top:9px;touch-action:pan-y}.canvas.pairs{height:280px}.canvas.correlation{height:280px}.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:9px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:18px;border-top:2.5px solid var(--c);display:inline-block}.legend i.dash{border-top-style:dashed}.caption{font-size:12px;color:var(--muted);padding-top:8px;border-top:1px solid #edf2f4;margin:9px 0 0}.lag-control{display:grid;grid-template-columns:minmax(100px,1fr) auto;gap:12px;align-items:center;margin-top:13px}.lag-control output{font:20px Georgia,serif;min-width:65px;text-align:right}.equation{font:17px/1.8 Georgia,"Times New Roman",serif;background:#f5f8fa;border:1px solid #e4ecf0;border-radius:8px;padding:9px 12px;margin-top:12px;overflow-wrap:anywhere}.sum-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.fraction{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.35;text-align:center;margin:0 4px;min-width:25px}.fraction span:first-child{border-bottom:1px solid currentColor}.frac-label{font-size:12px;font-family:system-ui,sans-serif;color:var(--muted)}.repetition{margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}.repetition .row{justify-content:flex-start}.repetition select{font-size:12px;padding:6px}.table-wrap{overflow:auto}.table{border-collapse:collapse;width:100%;font-size:12px;margin-top:10px;font-variant-numeric:tabular-nums}.table td,.table th{text-align:right;padding:7px 10px;border-bottom:1px solid #e3ebf0;white-space:nowrap}.table th{background:#f4f8fa;color:var(--ink)}.table th:first-child,.table td:first-child{text-align:left}.table tr.selected{background:#fdf6e6}.questions summary{cursor:pointer;font-size:13px;font-weight:650}.questions ol{padding-left:19px;font-size:12px;color:var(--muted);margin-bottom:0}.questions li{margin:7px 0}footer{text-align:center;font-size:11px;color:var(--muted);padding:8px 20px 26px}.live{min-height:1.5em}.subscript{font-size:75%;vertical-align:sub}.teal{color:var(--teal)}.red{color:var(--red)}@keyframes coin-flip{0%{transform:translateY(0) rotateY(0deg)}45%{transform:translateY(-22px) rotateY(560deg)}100%{transform:translateY(0) rotateY(1080deg)}}@media(max-width:1000px){.workspace{grid-template-columns:230px minmax(0,1fr)}.card{padding:15px}.coin-stage{gap:12px;grid-template-columns:120px 1fr}.stats{grid-template-columns:1fr 1fr}.sum-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:740px){header{padding:20px 15px 18px}main{padding:0 10px 24px}.workspace{grid-template-columns:1fr}.sidebar{position:static;grid-template-columns:1fr 1fr}.sidebar .settings{grid-column:1/-1}.sidebar .model-card{grid-column:1/-1}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-top:8px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.canvas.pairs{height:265px}.canvas.correlation{height:250px}.stat{padding:8px}.stat strong{font-size:16px}.sum-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:430px){h1{font-size:29px}.coin-stage{grid-template-columns:105px 1fr;gap:8px}.coin{width:94px;height:94px}.coin-face strong{font-size:34px}.coin-scene{height:124px}.coin-result{font-size:18px}.coin-stage .buttons button{padding:7px 8px}.stats{grid-template-columns:1fr 1fr}.sum-stats{grid-template-columns:1fr 1fr 1fr}.sum-stats .stat span{font-size:9px}.equation{font-size:15px}.repetition .row{align-items:stretch}.settings-grid{gap:8px}}@media(prefers-reduced-motion:reduce){.coin.flipping{animation:none}.progress div{transition:none}}
+[role=tablist]{display:flex;gap:6px;flex-wrap:wrap}
+[role=tab][aria-selected=true]{background:var(--ink);color:white}
+.shared-flip{color:var(--purple);font-weight:750}
 </style>
 </head>
 <body>
@@ -26,6 +29,11 @@
 <div class="stats"><div class="stat positive"><span>Heads · +1</span><strong id="headCount">0</strong></div><div class="stat negative"><span>Tails · −1</span><strong id="tailCount">0</strong></div><div class="stat"><span>Sample mean</span><strong id="sampleMean">—</strong></div><div class="stat"><span>Record energy, Σ w[n]²</span><strong id="recordEnergy">0</strong></div></div>
 <canvas id="sequencePlot" class="canvas" role="img" aria-label="Revealed coin flip sequence with sample indices fixed throughout the animation"></canvas><p class="caption">Filled stems are revealed samples. Empty positions are still unknown. N below counts the flips revealed so far.</p>
 </section>
+<div role="tablist" aria-label="Autocorrelation experiments">
+<button role="tab" id="rawTab" aria-selected="true" aria-controls="rawPanel">Coin-flip autocorrelation</button>
+<button role="tab" id="averageTab" aria-selected="false" aria-controls="averagePanel" tabindex="-1">Two-sample average</button>
+</div>
+<div class="stack" id="rawPanel" role="tabpanel" aria-labelledby="rawTab">
 <section class="card">
 <div class="heading"><div><div class="step">2 · Align, multiply and count</div><h2>Compare samples at lag k</h2></div><span id="availablePairs" class="status-badge">No pairs yet</span></div>
 <div class="lag-control"><input id="lag" type="range" min="0" max="19" step="1" value="1" aria-label="Autocorrelation lag k"><output id="lagValue" for="lag">k = 1</output></div>
@@ -44,6 +52,21 @@
 <div class="repetition"><h3>Repeat independent experiments</h3><p class="small">Keep the record length fixed and average the autocorrelation estimates from fresh independent coin-flip records.</p><div class="row"><label class="small" for="repeatCount">Records <select id="repeatCount"><option value="100" selected>100</option><option value="500">500</option><option value="2000">2000</option></select></label><button id="repeat" class="primary">Animate repeated experiments</button><button id="clearAverage" disabled>Clear average</button></div><p id="ensembleStatus" class="small live" role="status">Complete the current record to enable this experiment.</p></div>
 <details style="margin-top:14px"><summary class="small">Inspect the numerical autocorrelation values</summary><div class="table-wrap"><table class="table"><thead><tr><th>Lag k</th><th>Pairs N − k</th><th>Sum</th><th>Current estimate</th><th>Theory</th><th>Repeated average</th></tr></thead><tbody id="correlationTable"></tbody></table></div></details>
 </section>
+</div>
+<div class="stack" id="averagePanel" role="tabpanel" aria-labelledby="averageTab" hidden>
+<section class="card"><h2>Average neighbouring flips</h2>
+<div class="equation">Y[n] = ½ W[n] + ½ W[n − 1]</div>
+<p class="small">Equal flips give +1 or −1. Opposite flips give 0. The first output is at n = 1, once both inputs have been observed.</p>
+<canvas id="outputPlot" class="canvas" role="img" aria-label="Two-sample average"></canvas>
+<div class="callout" id="sharedPair"></div></section>
+<section class="card"><h2>Autocorrelation after averaging</h2>
+<p class="small">At lag zero, the two independent inputs each contribute ¼ to the output variance. At lag one, neighbouring outputs share one flip, contributing ¼. At larger lags the two averages use independent flips.</p>
+<div class="equation">R<sub>YY</sub>[k] = ¼ (2δ[k] + δ[k − 1] + δ[k + 1])</div>
+<div class="legend"><span><i style="--c:var(--blue)"></i>Current output record</span><span><i class="dash" style="--c:var(--gold)"></i>Output theory</span></div>
+<canvas id="filteredCorrelation" class="canvas correlation" role="img" aria-label="Output autocorrelation around zero lag"></canvas>
+<p class="caption">Each estimate averages the products of all observed output pairs at that lag. Positive and negative lags have the same estimate.</p>
+<div class="table-wrap"><table class="table"><thead><tr><th>Lag k</th><th>Input theory</th><th>Output theory</th><th>Output estimate</th><th>Output pairs</th></tr></thead><tbody id="filteredRows"></tbody></table></div>
+</section></div>
 </div></div></main>
 <footer>Prompts provided by Joaquin Carrasco · Code produced by ChatGPT · Signals &amp; Systems<br>Independent fair coin flips · Time-domain correlation · No mean subtraction: the model mean is known to be zero.</footer>
 <script id="coin-math">
@@ -183,6 +206,75 @@ globalThis.CoinCorrelationMath=(()=>{
     text(p,'Autocorrelation estimate',p.left,7,C.muted,'left');
     p.el.setAttribute('aria-label','Autocorrelation estimates from '+revealed+' flips. Theory: one at lag zero and zero elsewhere. Selected lag '+lag+' estimate '+(current&&current.value!==null?fmt(current.value):'not available')+'.'+(average.count?' Repeated average from '+average.count+' independent records.':''));
   }
+  function renderFiltered(w){
+    const output=w.slice(1).map((v,i)=>(v+w[i])/2);
+    const count=output.length;
+    const plot=canvas('outputPlot',190);
+    const x=n=>plot.left+(n+.5)/length*(plot.right-plot.left);
+    const y=v=>18+(1-v)*(plot.h-58)/2;
+    for(const v of [-1,0,1]){
+      stroke(plot,plot.left,y(v),plot.right,y(v),v===0?C.muted:C.line);
+      text(plot,v,plot.left-8,y(v),C.muted,'right');
+    }
+    for(const n of indexTicks(length,plot.w<450?5:12))text(plot,n,x(n),plot.h-23);
+    output.forEach((v,i)=>{
+      stroke(plot,x(i+1),y(0),x(i+1),y(v),C.teal,1.5);
+      dot(plot,x(i+1),y(v),C.teal,length>25?2.3:3.2);
+    });
+    text(plot,'Sample index n',(plot.left+plot.right)/2,plot.h-5);
+    plot.el.setAttribute('aria-label','Averaged outputs starting at n = 1: '+(output.join(', ')||'none yet'));
+    const n=w.length-1;
+    const shared='<span class="shared-flip">w['+(n-1)+']</span>';
+    $('sharedPair').innerHTML=count<2?'Reveal three flips to see which input two neighbouring outputs share.':
+      'y['+(n-1)+'] = ½(w['+(n-2)+'] + '+shared+') = '+output[count-2]+'<br>y['+n+'] = ½('+shared+' + w['+n+']) = '+output[count-1]+'<br>Both averages contain '+shared+' = '+signed(w[n-1])+'.';
+    const K=4;
+    const estimates=Array.from({length:K+1},(_,k)=>{
+      if(k>=count)return null;
+      let sum=0;
+      for(let i=k;i<count;i++)sum+=output[i]*output[i-k];
+      return sum/(count-k);
+    });
+    const theory=k=>k===0?.5:Math.abs(k)===1?.25:0;
+    const p=canvas('filteredCorrelation',280);
+    const px=k=>p.left+(k+K+.5)/(2*K+1)*(p.right-p.left);
+    const py=v=>18+(1-v)*(p.h-60)/2;
+    for(const v of [-1,-.5,0,.25,.5,1]){
+      stroke(p,p.left,py(v),p.right,py(v),v===0?C.muted:C.line);
+      text(p,v,p.left-6,py(v),C.muted,'right');
+    }
+    for(let k=-K;k<=K;k++){
+      text(p,k,px(k),p.h-24);
+      stroke(p,px(k)+3,py(0),px(k)+3,py(theory(k)),C.gold,2,[4,4]);
+      dot(p,px(k)+3,py(theory(k)),C.gold,3,true);
+      const value=estimates[Math.abs(k)];
+      if(value===null)continue;
+      stroke(p,px(k)-3,py(0),px(k)-3,py(value),C.blue,1.5);
+      dot(p,px(k)-3,py(value),C.blue,3);
+    }
+    text(p,'Lag k',(p.left+p.right)/2,p.h-5);
+    $('filteredRows').innerHTML=estimates.map((value,k)=>
+      '<tr><td>'+(k?'±'+k:'0')+'</td><td>'+Number(k===0)+'</td><td>'+theory(k)+'</td><td>'+fmt(value,4)+'</td><td>'+Math.max(0,count-k)+'</td></tr>').join('');
+  }
+  const tabs=[$('rawTab'),$('averageTab')];
+  function selectTab(active){
+    for(const tab of tabs){
+      const selected=tab===active;
+      tab.setAttribute('aria-selected',String(selected));
+      tab.tabIndex=selected?0:-1;
+      $(tab.getAttribute('aria-controls')).hidden=!selected;
+    }
+    request();
+  }
+  tabs.forEach((tab,i)=>{
+    tab.addEventListener('click',()=>selectTab(tab));
+    tab.addEventListener('keydown',event=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+      event.preventDefault();
+      const next=event.key==='Home'?tabs[0]:event.key==='End'?tabs[1]:tabs[1-i];
+      selectTab(next);
+      next.focus();
+    });
+  });
   function render(){
     pending=false;
     const w=observed(),stats=M.stats(w),rows=M.pairs(w,lag),q=M.estimate(w,lag),estimates=M.autocorrelation(w,length-1),means=M.averages(average);
@@ -212,7 +304,11 @@ globalThis.CoinCorrelationMath=(()=>{
     $('ensembleStatus').textContent=average.count?(repeating?'Averaging: ':'Average of ')+average.count+' / '+repeatTarget+' independent records of '+length+' flips. '+(repeating?'Watch the teal estimate develop.':'The remaining fluctuations are sampling variability.'):revealed===length?'Ready to average fresh independent records. The displayed record is kept for comparison.':'Complete the current record to enable this experiment.';
     const maxTable=Math.min(length-1,Math.max(10,lag));
     $('correlationTable').innerHTML=estimates.slice(0,maxTable+1).map(a=>'<tr'+(a.lag===lag?' class="selected"':'')+'><td>'+a.lag+'</td><td>'+a.count+'</td><td>'+(a.count?a.sum:'—')+'</td><td>'+fmt(a.value,5)+'</td><td>'+(a.lag===0?1:0)+'</td><td>'+fmt(means[a.lag],5)+'</td></tr>').join('');
-    sequencePlot(w);pairsPlot(w,rows);correlationPlot(estimates,means);
+    sequencePlot(w);
+    if($('averagePanel').hidden){
+      pairsPlot(w,rows);
+      correlationPlot(estimates,means);
+    }else renderFiltered(w);
   }
   $('recordLength').addEventListener('change',()=>resetRecord(false));
   $('newRecord').addEventListener('click',()=>resetRecord(false));
@@ -232,4 +328,3 @@ globalThis.CoinCorrelationMath=(()=>{
 </script>
 </body>
 </html>
-

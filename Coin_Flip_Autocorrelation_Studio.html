@@ -61,7 +61,13 @@
 <div class="equation">Y[n] = ½ W[n] + ½ W[n − 1]</div>
 <p class="small">Equal flips give +1 or −1. Opposite flips give 0. The first output is at n = 1, once both inputs have been observed.</p>
 <canvas id="outputPlot" class="canvas" role="img" aria-label="Two-sample average"></canvas>
-<div class="callout" id="sharedPair"></div></section>
+</section>
+<section class="card"><div class="heading"><h2>Compare averaged samples at lag k</h2><span class="status-badge" id="outputPairCount"></span></div>
+<div class="lag-control"><input id="outputLag" type="range" min="0" max="18" value="1" aria-label="Averaged signal lag"><output id="outputLagValue" for="outputLag"></output></div>
+<canvas id="outputPairs" class="canvas pairs" role="img" aria-label="Aligned averaged samples and their products"></canvas>
+<p class="caption">Read down each column to multiply the two aligned samples. A dot on the product baseline counts as zero. A blank column has no observed pair.</p>
+<div class="stats sum-stats"><div class="stat positive"><span>Product +1 · same nonzero sign</span><strong id="outPlus"></strong></div><div class="stat"><span>Product 0 · either sample is zero</span><strong id="outZero"></strong></div><div class="stat negative"><span>Product −1 · opposite signs</span><strong id="outMinus"></strong></div></div>
+<div class="equation" id="outputEstimate"></div></section>
 <section class="card"><h2>Autocorrelation after averaging</h2>
 <p class="small">At lag zero, the two independent inputs each contribute ¼ to the output variance. At lag one, neighbouring outputs share one flip, contributing ¼. At larger lags the two averages use independent flips.</p>
 <div class="equation">R<sub>YY</sub>[k] = ¼ (2δ[k] + δ[k − 1] + δ[k + 1])</div>
@@ -185,24 +191,24 @@ globalThis.CoinCorrelationMath=(()=>{
     text(p,'Sample index n',(p.left+p.right)/2,p.h-4);
     p.el.setAttribute('aria-label','Observed sequence: '+w.length+' of '+length+' flips revealed; '+(w.length?w.map(signed).join(', '):'no samples yet')+'.');
   }
-  function pairsPlot(w,rows){
-    const p=canvas('pairsPlot',280),x=n=>p.left+(n+.5)/length*(p.right-p.left),centres=[47,126,205],scale=22;
+  function pairsPlot(w,rows,{id='pairsPlot',k=lag,size=length,symbol='w',first=0}={}){
+    const p=canvas(id,280),x=n=>p.left+(n+.5)/size*(p.right-p.left),centres=[47,126,205],scale=22;
     const c=p.ctx;
-    if(lag>0){c.fillStyle='#f2f5f7';c.fillRect(p.left,94,Math.min(lag,length)/length*(p.right-p.left),59);}
+    if(k>0){c.fillStyle='#f2f5f7';c.fillRect(p.left,94,Math.min(k,size)/size*(p.right-p.left),59);}
     centres.forEach((middle,i)=>{
       stroke(p,p.left,middle,p.right,middle,'#aebfca');
-      text(p,i===0?'w[n]':i===1?'w[n − k]':'Product',p.left,Math.max(7,middle-33),i===0?C.blue:i===1?C.purple:C.ink,'left','600 11px system-ui');
+      text(p,i===0?symbol+'[n]':i===1?symbol+'[n − k]':'Product',p.left,Math.max(7,middle-33),i===0?C.blue:i===1?C.purple:C.ink,'left','600 11px system-ui');
       for(const v of [-1,1])text(p,v>0?'+1':'−1',p.left-7,middle-v*scale,C.muted,'right','10px system-ui');
     });
-    for(let n=0;n<length;n++){
-      if(n<w.length){stroke(p,x(n),centres[0],x(n),centres[0]-w[n]*scale,C.blue,1.3);dot(p,x(n),centres[0]-w[n]*scale,C.blue,length>25?2:3);}
-      const m=n-lag;
-      if(m>=0&&m<w.length){stroke(p,x(n),centres[1],x(n),centres[1]-w[m]*scale,C.purple,1.3);dot(p,x(n),centres[1]-w[m]*scale,C.purple,length>25?2:3);}
+    for(let n=0;n<size;n++){
+      if(n<w.length){stroke(p,x(n),centres[0],x(n),centres[0]-w[n]*scale,C.blue,1.3);dot(p,x(n),centres[0]-w[n]*scale,C.blue,size>25?2:3);}
+      const m=n-k;
+      if(m>=0&&m<w.length){stroke(p,x(n),centres[1],x(n),centres[1]-w[m]*scale,C.purple,1.3);dot(p,x(n),centres[1]-w[m]*scale,C.purple,size>25?2:3);}
     }
-    for(const q of rows){const color=q.product===1?C.teal:C.red;stroke(p,x(q.n),centres[2],x(q.n),centres[2]-q.product*scale,color,1.5);dot(p,x(q.n),centres[2]-q.product*scale,color,length>25?2.2:3.3);}
-    for(const n of indexTicks(length,p.w<450?5:12))text(p,n,x(n),p.h-21);
+    for(const q of rows){const color=q.product===0?C.muted:q.product===1?C.teal:C.red;stroke(p,x(q.n),centres[2],x(q.n),centres[2]-q.product*scale,color,1.5);dot(p,x(q.n),centres[2]-q.product*scale,color,size>25?2.2:3.3);}
+    for(const n of indexTicks(size,p.w<450?5:12))text(p,n+first,x(n),p.h-21);
     text(p,'Aligned sample index n',(p.left+p.right)/2,p.h-4);
-    p.el.setAttribute('aria-label','Lag '+lag+': '+rows.length+' observed sample pairs. Upper row w[n], middle row w[n minus '+lag+'], lower row products.');
+    p.el.setAttribute('aria-label','Lag '+k+': '+rows.length+' observed sample pairs. Upper row '+symbol+'[n], middle row '+symbol+'[n minus '+k+'], lower row products.');
   }
   function correlationPlot(estimates,means){
     const p=canvas('correlationPlot',280),K=Math.min(length-1,Math.max(10,lag)),top=20,bottom=p.h-37,x=k=>p.left+(k+K+.6)/(2*K+1.2)*(p.right-p.left),y=v=>bottom-(v+1.15)/2.3*(bottom-top);
@@ -222,6 +228,7 @@ globalThis.CoinCorrelationMath=(()=>{
     text(p,'Autocorrelation estimate',p.left,7,C.muted,'left');
     p.el.setAttribute('aria-label','Autocorrelation estimates from '+revealed+' flips. Theory: one at lag zero and zero elsewhere. Selected lag '+lag+' estimate '+(current&&current.value!==null?fmt(current.value):'not available')+'.'+(average.count?' Repeated average from '+average.count+' independent records.':''));
   }
+  $('outputLag').addEventListener('input',request);
   function renderFiltered(w){
     const output=w.slice(1).map((v,i)=>(v+w[i])/2);
     const count=output.length;
@@ -239,11 +246,22 @@ globalThis.CoinCorrelationMath=(()=>{
     });
     text(plot,'Sample index n',(plot.left+plot.right)/2,plot.h-5);
     plot.el.setAttribute('aria-label','Averaged outputs starting at n = 1: '+(output.join(', ')||'none yet'));
-    const n=w.length-1;
-    const shared='<span class="shared-flip">w['+(n-1)+']</span>';
-    $('sharedPair').innerHTML=count<2?'Reveal three flips to see which input two neighbouring outputs share.':
-      'y['+(n-1)+'] = ½(w['+(n-2)+'] + '+shared+') = '+output[count-2]+'<br>y['+n+'] = ½('+shared+' + w['+n+']) = '+output[count-1]+'<br>Both averages contain '+shared+' = '+signed(w[n-1])+'.';
-    const K=4;
+    const control=$('outputLag');
+    control.max=length-2;
+    const k=Math.min(Number(control.value),length-2);
+    $('outputLagValue').textContent='k = '+k;
+    const rows=output.slice(k).map((value,i)=>({n:i+k,product:value*output[i]}));
+    pairsPlot(output,rows,{id:'outputPairs',k,size:length-1,symbol:'y',first:1});
+    const plus=rows.filter(row=>row.product===1).length;
+    const minus=rows.filter(row=>row.product===-1).length;
+    const zero=rows.length-plus-minus;
+    $('outPlus').textContent=plus;
+    $('outZero').textContent=zero;
+    $('outMinus').textContent=minus;
+    $('outputPairCount').textContent=rows.length+' overlapping '+(rows.length===1?'pair':'pairs');
+    $('outputEstimate').innerHTML=rows.length?'R̂<sub>YY</sub>['+k+'] = ('+plus+' − '+minus+') / '+rows.length+' = '+fmt((plus-minus)/rows.length,4):
+      'Reveal at least '+(k+2)+' flips to form an output pair at lag '+k+'.';
+    const K=Math.max(4,k);
     const estimates=Array.from({length:K+1},(_,k)=>{
       if(k>=count)return null;
       let sum=0;
@@ -259,7 +277,7 @@ globalThis.CoinCorrelationMath=(()=>{
       text(p,v,p.left-6,py(v),C.muted,'right');
     }
     for(let k=-K;k<=K;k++){
-      text(p,k,px(k),p.h-24);
+      if(k%Math.max(1,Math.ceil(K/(p.w<450?3:6)))===0)text(p,k,px(k),p.h-24);
       stroke(p,px(k)+3,py(0),px(k)+3,py(theory(k)),C.gold,2,[4,4]);
       dot(p,px(k)+3,py(theory(k)),C.gold,3,true);
       const value=estimates[Math.abs(k)];
@@ -267,9 +285,10 @@ globalThis.CoinCorrelationMath=(()=>{
       stroke(p,px(k)-3,py(0),px(k)-3,py(value),C.blue,1.5);
       dot(p,px(k)-3,py(value),C.blue,3);
     }
+    if(estimates[k]!==null)dot(p,px(k)-3,py(estimates[k]),C.gold,6,true);
     text(p,'Lag k',(p.left+p.right)/2,p.h-5);
     $('filteredRows').innerHTML=estimates.map((value,k)=>
-      '<tr><td>'+(k?'±'+k:'0')+'</td><td>'+Number(k===0)+'</td><td>'+theory(k)+'</td><td>'+fmt(value,4)+'</td><td>'+Math.max(0,count-k)+'</td></tr>').join('');
+      '<tr'+(k===Number(control.value)?' class="selected"':'')+'><td>'+(k?'±'+k:'0')+'</td><td>'+Number(k===0)+'</td><td>'+theory(k)+'</td><td>'+fmt(value,4)+'</td><td>'+Math.max(0,count-k)+'</td></tr>').join('');
   }
   const binomialCounts=[1,10,45,120,210,252,210,120,45,10,1];
   const tenBins=Array(11).fill(0),tenProducts=Array(5).fill(0),recent=[];

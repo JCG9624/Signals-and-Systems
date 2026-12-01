@@ -396,7 +396,11 @@ globalThis.CoinCorrelationMath=(()=>{
   $('recordLength').addEventListener('change',()=>resetRecord(false));
   $('newRecord').addEventListener('click',()=>resetRecord(false));
   $('replay').addEventListener('click',()=>resetRecord(notes,true));
-  $('notesExample').addEventListener('click',()=>resetRecord(true));
+  $('notesExample').addEventListener('click',()=>{
+    resetRecord(true);
+    revealed=length;
+    lag=7;
+  });
   $('play').addEventListener('click',togglePlay);
   $('flipOne').addEventListener('click',()=>{playing=false;clearTimeout(nextTimer);nextTimer=null;toss();});
   $('showAll').addEventListener('click',()=>{stopFlip();revealed=length;request();});

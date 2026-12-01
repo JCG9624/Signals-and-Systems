@@ -371,7 +371,7 @@ globalThis.CoinCorrelationMath=(()=>{
     if(busy){result.textContent='Flipping…';$('coin').setAttribute('aria-label','Coin in flight');}
     else if(revealed){const v=w.at(-1);result.textContent=(v===1?'Heads · +1':'Tails · −1')+' at n = '+(revealed-1);result.classList.add(v===1?'heads':'tails');$('coin').classList.toggle('face-tail',v===-1);$('coin').setAttribute('aria-label',v===1?'Last flip heads, plus one':'Last flip tails, minus one');}
     else{result.textContent='Ready to flip';$('coin').classList.remove('face-tail');$('coin').setAttribute('aria-label','Coin ready to flip');}
-    $('flipInstruction').textContent=revealed===length?'Record complete. Change the lag or repeat independent experiments.':notes?'Reveal the fixed example from the notes, one flip at a time.':'Each revealed sample contributes to the estimates at every available lag.';
+    $('flipInstruction').textContent=revealed===length?(notes&&lag===7?'Notes example complete. At lag 7, the 13 products sum to −7, giving an autocorrelation estimate of −7/13 ≈ −0.538.':'Record complete. Change the lag or repeat independent experiments.'):notes?'Reveal the fixed example from the notes, one flip at a time.':'Each revealed sample contributes to the estimates at every available lag.';
     $('headCount').textContent=stats.heads;$('tailCount').textContent=stats.tails;$('sampleMean').textContent=fmt(stats.mean);$('recordEnergy').textContent=stats.energy;
     $('coinStrip').innerHTML=values.map((v,n)=>'<span class="chip '+(n<revealed?(v===1?'heads':'tails'):'')+(n===revealed-1?' latest':'')+'" aria-label="n = '+n+', '+(n<revealed?(v===1?'heads plus one':'tails minus one'):'unrevealed')+'"><b>'+(n<revealed?signed(v):'?')+'</b><small>'+n+'</small></span>').join('');
     $('lag').max=length-1;$('lag').value=lag;$('lagValue').textContent='k = '+lag;
@@ -398,8 +398,9 @@ globalThis.CoinCorrelationMath=(()=>{
   $('replay').addEventListener('click',()=>resetRecord(notes,true));
   $('notesExample').addEventListener('click',()=>{
     resetRecord(true);
-    revealed=length;
     lag=7;
+    togglePlay();
+    $('coin').scrollIntoView({block:'nearest',behavior:'instant'});
   });
   $('play').addEventListener('click',togglePlay);
   $('flipOne').addEventListener('click',()=>{playing=false;clearTimeout(nextTimer);nextTimer=null;toss();});

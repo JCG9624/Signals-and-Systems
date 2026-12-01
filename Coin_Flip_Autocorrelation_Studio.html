@@ -11,11 +11,17 @@
 [role=tablist]{display:flex;gap:6px;flex-wrap:wrap}
 [role=tab][aria-selected=true]{background:var(--ink);color:white}
 .shared-flip{color:var(--purple);font-weight:750}
+[role=tablist]{margin-bottom:14px} #tenPanel{max-width:1000px;margin:auto}
 </style>
 </head>
 <body>
 <header><a class="back" href="index.html">← Back to index</a><div class="eyebrow">Signals &amp; Systems · Chapter 12 · Stochastic signals</div><h1>Coin Flip &amp; Autocorrelation Studio</h1><p>Flip a fair coin, encode heads as +1 and tails as −1, then compare samples separated by a lag. Watch a finite-record estimate emerge from the products.</p></header>
-<main><div class="workspace">
+<main><div role="tablist" aria-label="Autocorrelation experiments">
+<button role="tab" id="rawTab" aria-selected="true" aria-controls="rawPanel">Coin-flip autocorrelation</button>
+<button role="tab" id="averageTab" aria-selected="false" aria-controls="averagePanel" tabindex="-1">Two-sample average</button>
+<button role="tab" id="tenTab" aria-selected="false" aria-controls="tenPanel" tabindex="-1">Ten flips per sample</button>
+</div>
+<div class="workspace" id="singleWorkspace">
 <aside class="sidebar">
 <section class="card settings"><h2>Experiment settings</h2><div class="settings-grid"><label class="field" for="recordLength">Flips in each record<select id="recordLength"><option value="10">10 flips</option><option value="20" selected>20 flips</option><option value="100">100 flips</option></select></label><label class="field" for="speed">Animation speed<select id="speed"><option value="1200">Slow</option><option value="700" selected>Normal</option><option value="300">Fast</option></select></label></div><div class="buttons"><button id="newRecord">New random record</button><button id="replay">Replay record</button></div><div class="buttons"><button id="notesExample">Use the 20 flips from the notes</button></div><p id="recordSource" class="tiny" style="margin-top:9px">New independent fair-coin simulation.</p></section>
 <section class="card model-card"><h3>The statistical model</h3><p class="small">Each flip is independent, with heads and tails equally likely.</p><div class="model">W[n] = +1 or −1<br>E{W[n]} = 0<br>E{W[n]²} = 1<br>R<sub>WW</sub>[k] = δ[k]</div><p class="tiny">The white-noise autocorrelation describes an expectation over possible experiments. A finite record supplies an estimate.</p></section>
@@ -29,10 +35,7 @@
 <div class="stats"><div class="stat positive"><span>Heads · +1</span><strong id="headCount">0</strong></div><div class="stat negative"><span>Tails · −1</span><strong id="tailCount">0</strong></div><div class="stat"><span>Sample mean</span><strong id="sampleMean">—</strong></div><div class="stat"><span>Record energy, Σ w[n]²</span><strong id="recordEnergy">0</strong></div></div>
 <canvas id="sequencePlot" class="canvas" role="img" aria-label="Revealed coin flip sequence with sample indices fixed throughout the animation"></canvas><p class="caption">Filled stems are revealed samples. Empty positions are still unknown. N below counts the flips revealed so far.</p>
 </section>
-<div role="tablist" aria-label="Autocorrelation experiments">
-<button role="tab" id="rawTab" aria-selected="true" aria-controls="rawPanel">Coin-flip autocorrelation</button>
-<button role="tab" id="averageTab" aria-selected="false" aria-controls="averagePanel" tabindex="-1">Two-sample average</button>
-</div>
+
 <div class="stack" id="rawPanel" role="tabpanel" aria-labelledby="rawTab">
 <section class="card">
 <div class="heading"><div><div class="step">2 · Align, multiply and count</div><h2>Compare samples at lag k</h2></div><span id="availablePairs" class="status-badge">No pairs yet</span></div>
@@ -67,7 +70,20 @@
 <p class="caption">Each estimate averages the products of all observed output pairs at that lag. Positive and negative lags have the same estimate.</p>
 <div class="table-wrap"><table class="table"><thead><tr><th>Lag k</th><th>Input theory</th><th>Output theory</th><th>Output estimate</th><th>Output pairs</th></tr></thead><tbody id="filteredRows"></tbody></table></div>
 </section></div>
-</div></div></main>
+</div></div><section id="tenPanel" role="tabpanel" aria-labelledby="tenTab" class="stack" hidden>
+<section class="card"><h2>Ten flips make one sample</h2>
+<p>At each time n, toss ten fresh fair coins. Each head contributes +0.1 and each tail contributes −0.1. Add the ten contributions to obtain x[n].</p>
+<div class="buttons"><button id="tenOne" class="primary">Generate one sample</button><button id="tenMany">Add 1,000 samples</button><button id="tenReset">Reset</button></div>
+<div id="tenFlips" class="coin-strip" aria-label="Latest ten flips"></div>
+<p id="tenResult" class="equation" role="status"></p>
+<canvas id="tenTrace" class="canvas" role="img" aria-label="Most recent output samples"></canvas></section>
+<section class="card"><h2>Why does the histogram look Gaussian?</h2><p>Five heads and five tails give zero in 252 different ways. Only one outcome gives +1: ten heads. More samples reveal the probabilities of the eleven possible amplitudes.</p>
+<div class="legend"><span><i style="--c:var(--blue)"></i>Observed fraction</span><span><i style="--c:var(--gold)"></i>Exact binomial probability</span></div>
+<canvas id="tenHistogram" class="canvas correlation" role="img" aria-label="Amplitude histogram compared with exact binomial probabilities"></canvas>
+<p class="caption">The central limit theorem explains the bell shape when independent contributions are added. Ten flips give a discrete approximation to a Gaussian distribution with mean 0 and variance 0.1.</p></section>
+<section class="card"><h2>Is the sequence still white?</h2><p>Adjacent time steps use independent groups of flips. Each sample has mean zero and variance 10 × (0.1)² = 0.1, so R<sub>XX</sub>[k] = 0.1δ[k].</p>
+<div class="table-wrap"><table class="table"><thead><tr><th>Lag k</th><th>Observed pairs</th><th>Estimated correlation</th><th>Theory</th></tr></thead><tbody id="tenRows"></tbody></table></div></section>
+</section></main>
 <footer>Prompts provided by Joaquin Carrasco · Code produced by ChatGPT · Signals &amp; Systems<br>Independent fair coin flips · Time-domain correlation · No mean subtraction: the model mean is known to be zero.</footer>
 <script id="coin-math">
 globalThis.CoinCorrelationMath=(()=>{
@@ -255,8 +271,74 @@ globalThis.CoinCorrelationMath=(()=>{
     $('filteredRows').innerHTML=estimates.map((value,k)=>
       '<tr><td>'+(k?'±'+k:'0')+'</td><td>'+Number(k===0)+'</td><td>'+theory(k)+'</td><td>'+fmt(value,4)+'</td><td>'+Math.max(0,count-k)+'</td></tr>').join('');
   }
-  const tabs=[$('rawTab'),$('averageTab')];
+  const binomialCounts=[1,10,45,120,210,252,210,120,45,10,1];
+  const tenBins=Array(11).fill(0),tenProducts=Array(5).fill(0),recent=[];
+  let tenCount=0,lastGroup=[];
+  function addTenSamples(count){
+    const tosses=randomRecord(count*10);
+    for(let i=0;i<count;i++){
+      lastGroup=tosses.slice(10*i,10*i+10);
+      const heads=lastGroup.filter(v=>v===1).length;
+      const units=2*heads-10;
+      tenBins[heads]++;
+      tenProducts[0]+=units*units;
+      for(let k=1;k<tenProducts.length&&k<=recent.length;k++)tenProducts[k]+=units*recent.at(-k);
+      recent.push(units);
+      if(recent.length>24)recent.shift();
+      tenCount++;
+    }
+    request();
+  }
+  function renderTen(){
+    const heads=lastGroup.filter(v=>v===1).length;
+    $('tenFlips').innerHTML=lastGroup.map(v=>'<span class="chip '+(v===1?'heads':'tails')+'"><b>'+(v===1?'H':'T')+'</b><small>'+(v===1?'+0.1':'−0.1')+'</small></span>').join('');
+    $('tenResult').textContent=tenCount?'n = '+(tenCount-1)+'   ·   x[n] = 0.1 × ('+heads+' − '+(10-heads)+') = '+fmt(recent.at(-1)/10)+'   ·   '+tenCount.toLocaleString()+' samples':'Generate one sample to see its ten flips.';
+    $('tenReset').disabled=!tenCount;
+    const p=canvas('tenTrace',190);
+    const x=i=>p.left+(i+.5)/24*(p.right-p.left);
+    const y=v=>18+(1-v)*(p.h-60)/2;
+    for(const v of [-1,0,1]){
+      stroke(p,p.left,y(v),p.right,y(v),v?C.line:C.muted);
+      text(p,v,p.left-8,y(v),C.muted,'right');
+    }
+    recent.forEach((units,i)=>{
+      stroke(p,x(i),y(0),x(i),y(units/10),C.teal);
+      dot(p,x(i),y(units/10),C.teal,3);
+      if(i%6===0)text(p,tenCount-recent.length+i,x(i),p.h-24);
+    });
+    text(p,'Sample index n · latest 24 samples',(p.left+p.right)/2,p.h-5);
+    const h=canvas('tenHistogram',280),step=(h.right-h.left)/11;
+    const proportions=tenBins.map(v=>tenCount?v/tenCount:0);
+    const upper=Math.max(.3,Math.ceil(10*Math.max(...proportions))/10);
+    const hy=v=>h.h-50-v/upper*(h.h-72);
+    for(let i=0;i<=3;i++){
+      const v=upper*i/3;
+      stroke(h,h.left,hy(v),h.right,hy(v),C.line);
+      text(h,fmt(v,2),h.left-7,hy(v),C.muted,'right');
+    }
+    proportions.forEach((v,i)=>{
+      const cx=h.left+(i+.5)*step;
+      h.ctx.fillStyle=C.blue;
+      h.ctx.fillRect(cx-step*.31,hy(v),step*.62,hy(0)-hy(v));
+      dot(h,cx,hy(binomialCounts[i]/1024),C.gold,3);
+      if(h.w>=450||i%2===0||i===5)text(h,fmt((i-5)/5),cx,h.h-29);
+    });
+    text(h,'Amplitude',(h.left+h.right)/2,h.h-7);
+    h.el.setAttribute('aria-label','Counts at amplitudes −1 to +1 in steps of 0.2: '+tenBins.join(', '));
+    $('tenRows').innerHTML=tenProducts.map((sum,k)=>{
+      const pairs=Math.max(0,tenCount-k);
+      return '<tr><td>'+(k?'±'+k:'0')+'</td><td>'+pairs+'</td><td>'+fmt(pairs?sum/(100*pairs):null,4)+'</td><td>'+(k?0:0.1)+'</td></tr>';
+    }).join('');
+  }
+  $('tenOne').addEventListener('click',()=>addTenSamples(1));
+  $('tenMany').addEventListener('click',()=>addTenSamples(1000));
+  $('tenReset').addEventListener('click',()=>{
+    tenBins.fill(0);tenProducts.fill(0);recent.length=0;tenCount=0;lastGroup=[];request();
+  });
+  const tabs=[$('rawTab'),$('averageTab'),$('tenTab')];
   function selectTab(active){
+    $('singleWorkspace').hidden=active===$('tenTab');
+    if($('singleWorkspace').hidden){stopFlip();stopAverage();}
     for(const tab of tabs){
       const selected=tab===active;
       tab.setAttribute('aria-selected',String(selected));
@@ -270,13 +352,14 @@ globalThis.CoinCorrelationMath=(()=>{
     tab.addEventListener('keydown',event=>{
       if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
       event.preventDefault();
-      const next=event.key==='Home'?tabs[0]:event.key==='End'?tabs[1]:tabs[1-i];
+      const next=event.key==='Home'?tabs[0]:event.key==='End'?tabs.at(-1):tabs[(i+(event.key==='ArrowRight'?1:tabs.length-1))%tabs.length];
       selectTab(next);
       next.focus();
     });
   });
   function render(){
     pending=false;
+    if(!$('tenPanel').hidden){renderTen();return;}
     const w=observed(),stats=M.stats(w),rows=M.pairs(w,lag),q=M.estimate(w,lag),estimates=M.autocorrelation(w,length-1),means=M.averages(average);
     $('flipCount').textContent=revealed+' of '+length+' flips';
     $('recordProgress').style.width=100*revealed/length+'%';

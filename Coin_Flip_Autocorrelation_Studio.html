@@ -430,7 +430,15 @@ globalThis.CoinCorrelationMath=(()=>{
   $('clearAverage').addEventListener('click',()=>{stopAverage();average=M.ensemble(length);request();});
   window.addEventListener('resize',request);
   window.addEventListener('pagehide',()=>{stopFlip();stopAverage();});
-  resetRecord(false);
+  // A lecture link loads the complete notes record, ready to inspect at any lag.
+  const linkSettings=new URLSearchParams(window.location.search);
+  if(linkSettings.get('preset')==='notes'){
+    resetRecord(true);
+    const requestedLag=Number(linkSettings.get('lag')??0);
+    lag=Number.isInteger(requestedLag)&&requestedLag>=0&&requestedLag<length?requestedLag:0;
+    revealed=length;
+    request();
+  }else resetRecord(false);
 })();
 </script>
 </body>

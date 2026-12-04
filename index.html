@@ -20,13 +20,14 @@
     .topics { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
     .topics a { color: var(--primary); text-underline-offset: .2em; }
     main section { margin-top: 2rem; }
-    main h2 { margin-bottom: .8rem; scroll-margin-top: 1rem; }
+    main h2 { font-size: 1.8rem; margin-bottom: .8rem; scroll-margin-top: 1rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); gap: 1.15rem; }
     .card { display: flex; flex-direction: column; padding: 1.55rem; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 5px 18px rgba(22, 47, 84, .045); text-decoration: none; color: inherit; transition: box-shadow .15s, transform .15s, border-color .15s; }
     .card:hover { transform: translateY(-3px); border-color: #91b7e2; box-shadow: 0 10px 26px rgba(22, 47, 84, .11); }
     .card:focus-visible { outline: 3px solid #ffb648; outline-offset: 3px; }
     .tag { font-size: .76rem; font-weight: 700; color: #245b94; text-transform: uppercase; letter-spacing: .075em; margin-bottom: 1rem; }
-    h3 { font-size: 1.22rem; line-height: 1.35; margin: 0 0 .65rem; }
+    section > h3 { margin: 0 0 .8rem; font-size: 1.3rem; }
+    .card h4 { font-size: 1.22rem; line-height: 1.35; margin: 0 0 .65rem; }
     .card p { color: var(--muted); font-size: .96rem; margin: 0 0 1.5rem; }
     .card-credit { display: block; font-size: .8rem; line-height: 1.4; color: #63778b; margin: -.6rem 0 1rem; }
     .open { color: var(--primary); font-size: .93rem; font-weight: 700; margin-top: auto; }
@@ -44,136 +45,144 @@
     </div>
   </header>
   <main class="container">
-    <nav class="topics" aria-label="Topics">
-      <a href="#continuous-time">Continuous-time systems</a>
-      <a href="#transforms">Transforms and frequency response</a>
-      <a href="#sampling">Sampling and aliasing</a>
-      <a href="#discrete-time">Discrete-time systems and stochastic signals</a>
-      <a href="#case-studies">Case studies</a>
+    <nav class="topics" aria-label="Parts">
+      <a href="#continuous-time">Part 1 · Continuous time</a>
+      <a href="#discrete-time">Part 2 · Discrete time</a>
     </nav>
     <section aria-labelledby="continuous-time">
-      <h2 id="continuous-time">Continuous-time systems</h2>
-      <div class="grid">
-        <a class="card" href="Convolution_Explorer.html">
-          <span class="tag">Chapter 6 · LTI systems and convolution</span>
-          <h3>Convolution Studio</h3>
-          <p>Animate continuous-time convolution with selectable inputs and integrator, RC/RLC or impulse-train systems. Inspect signed contributions, explore commutativity, and see the resulting output.</p>
-          <span class="open">Open demonstration →</span>
-        </a>
-        <a class="card" href="second_order_damping_pole_locus.html">
-          <span class="tag">Second-order systems</span>
-          <h3>Damping Ratio: Poles and Step Response</h3>
-          <p>Move the damping-ratio slider to see how pole locations change in the complex plane and how they affect the normalised unit-step response.</p>
-          <span class="open">Open demonstration →</span>
-        </a>
-        <a class="card" href="unstable_sinusoidal_response.html">
-          <span class="tag">Unstable systems</span>
-          <h3>Unstable System: Sinusoidal Response</h3>
-          <p>Explore the sinusoidal response of an unstable system and see why a sinusoidal input does not necessarily lead to a sinusoidal steady-state response.</p>
-          <span class="open">Open demonstration →</span>
-        </a>
-      </div>
-    </section>
-    <section aria-labelledby="transforms">
-      <h2 id="transforms">Transforms and frequency response</h2>
-      <div class="grid">
-        <a class="card" href="Laplace_exponential_Fourier_joke_interactive.html">
-          <span class="tag">Transforms</span>
-          <h3>Laplace &amp; Fourier: Exponential</h3>
-          <p>An interactive illustration relating exponential signals and transforms.</p>
-          <span class="open">Open demonstration →</span>
-        </a>
-        <a class="card" href="Laplace_sinusoid_Fourier_joke_interactive.html">
-          <span class="tag">Transforms</span>
-          <h3>Laplace &amp; Fourier: Sinusoid</h3>
-          <p>An interactive illustration relating sinusoidal signals and transforms.</p>
-          <span class="open">Open demonstration →</span>
-        </a>
-        <a class="card" href="Bode_Pole_Zero_Explorer.html">
-          <span class="tag">Laplace &amp; frequency response</span>
-          <h3>Poles, Zeros and System Responses</h3>
-          <p>Add, move or remove poles and zeros on the complex plane.
-          Compare exact and asymptotic Bode plots, watch the new vector-geometry frequency sweep construct Bode magnitude and phase from pole–zero distances, and explore time-domain
-          responses to step, impulse, ramp and sinusoidal inputs.</p>
-          <span class="open">Open demonstration →</span>
-        </a>
-        <a class="card" href="mentimeter-bode/">
-          <span class="tag">Chapter 8 · Bode plots</span>
-          <h3>Bode Quiz: MATLAB Checks</h3>
-          <p>Check the Mentimeter examples using MATLAB code, numerical results and Bode plots. Download the script to run and modify the examples.</p>
-          <span class="open">View code and results →</span>
-        </a>
-      </div>
-    </section>
-    <section aria-labelledby="sampling">
-      <h2 id="sampling">Sampling and aliasing</h2>
-      <div class="grid">
-        <a class="card" href="Sampling_ZOH_Studio.html">
-          <span class="tag">Chapter 12 · Discrete-time signals</span>
-          <h3>Sampling Studio</h3>
-          <p>Connect CT signals and DT sequences, compare ZOH, causal FOH and linear interpolation, build samples and spectral copies, and explore aliasing and the sampling theorem.</p>
-          <span class="open">Open demonstration →</span>
-        </a>
-        <a class="card" href="Aliasing_Moving_Sine.html">
-          <span class="tag">Chapter 12 · Sampling and aliasing</span>
-          <h3>Aliasing: A Moving Sine Wave</h3>
-          <p>Watch a sine wave cross a fixed time window. Increase its speed at a fixed viewing rate until it appears to move backwards or stand still, then compare with the continuous motion.</p>
-          <span class="open">Open demonstration</span>
-        </a>
-      </div>
+      <h2 id="continuous-time">Part 1 · Continuous time</h2>
+      <section aria-labelledby="time-domain">
+        <h3 id="time-domain">Time-domain tools</h3>
+        <div class="grid">
+          <a class="card" href="Convolution_Explorer.html">
+            <span class="tag">Chapter 6 · LTI systems and convolution</span>
+            <h4>Convolution Studio</h4>
+            <p>Animate continuous-time convolution with selectable inputs and integrator, RC/RLC or impulse-train systems. Inspect signed contributions, explore commutativity, and see the resulting output.</p>
+            <span class="open">Open demonstration →</span>
+          </a>
+          <a class="card" href="unstable_sinusoidal_response.html">
+            <span class="tag">Unstable systems</span>
+            <h4>Unstable System: Sinusoidal Response</h4>
+            <p>Explore the sinusoidal response of an unstable system and see why a sinusoidal input does not necessarily lead to a sinusoidal steady-state response.</p>
+            <span class="open">Open demonstration →</span>
+          </a>
+        </div>
+      </section>
+      <section aria-labelledby="transforms">
+        <h3 id="transforms">Transforms and frequency response</h3>
+        <div class="grid">
+          <a class="card" href="Laplace_exponential_Fourier_joke_interactive.html">
+            <span class="tag">Transforms</span>
+            <h4>Laplace &amp; Fourier: Exponential</h4>
+            <p>An interactive illustration relating exponential signals and transforms.</p>
+            <span class="open">Open demonstration →</span>
+          </a>
+          <a class="card" href="Laplace_sinusoid_Fourier_joke_interactive.html">
+            <span class="tag">Transforms</span>
+            <h4>Laplace &amp; Fourier: Sinusoid</h4>
+            <p>An interactive illustration relating sinusoidal signals and transforms.</p>
+            <span class="open">Open demonstration →</span>
+          </a>
+          <a class="card" href="second_order_damping_pole_locus.html">
+            <span class="tag">Second-order systems</span>
+            <h4>Damping Ratio: Poles and Step Response</h4>
+            <p>Move the damping-ratio slider to see how pole locations change in the complex plane and how they affect the normalised unit-step response.</p>
+            <span class="open">Open demonstration →</span>
+          </a>
+          <a class="card" href="Bode_Pole_Zero_Explorer.html">
+            <span class="tag">Laplace &amp; frequency response</span>
+            <h4>Poles, Zeros and System Responses</h4>
+            <p>Add, move or remove poles and zeros on the complex plane.
+            Compare exact and asymptotic Bode plots, watch the new vector-geometry frequency sweep construct Bode magnitude and phase from pole–zero distances, and explore time-domain
+            responses to step, impulse, ramp and sinusoidal inputs.</p>
+            <span class="open">Open demonstration →</span>
+          </a>
+          <a class="card" href="mentimeter-bode/">
+            <span class="tag">Chapter 8 · Bode plots</span>
+            <h4>Bode Quiz: MATLAB Checks</h4>
+            <p>Check the Mentimeter examples using MATLAB code, numerical results and Bode plots. Download the script to run and modify the examples.</p>
+            <span class="open">View code and results →</span>
+          </a>
+        </div>
+      </section>
+      <section aria-labelledby="case-studies">
+        <h3 id="case-studies">Case studies</h3>
+        <div class="grid">
+          <a class="card" href="peak_rectifier_animation.html">
+            <span class="tag">Circuits &amp; systems</span>
+            <h4>Peak Rectifier Animation</h4>
+            <p>Explore the behaviour of a peak rectifier through an interactive demonstration.</p>
+            <span class="open">Open demonstration →</span>
+          </a>
+          <a class="card" href="rc_sinusoidal_response_static_slider.html">
+            <span class="tag">First-order systems</span>
+            <h4>RC Circuit: Sinusoidal Response</h4>
+            <p>Change the input frequency, time constant and initial capacitor voltage. Explore the steady-state, transient and total responses.</p>
+            <span class="open">Open demonstration →</span>
+          </a>
+          <a class="card" href="rlc_capacitor_response_static_slider.html">
+            <span class="tag">Second-order systems</span>
+            <h4>RLC Studio: Time and Frequency Response</h4>
+            <p>Explore sinusoidal and step inputs across six voltage outputs (C, R, L, RC, LC and RL). Compare transients, pole–zero cancellation and Bode magnitude/phase plots.</p>
+            <span class="open">Open demonstration →</span>
+          </a>
+          <a class="card" href="DC_Motor_PWM_Studio.html">
+            <span class="tag">Chapter 11 · DC motors and PWM</span>
+            <h4>PWM Motor Studio</h4>
+            <p>Explore PWM motor start-up and duty-ratio steps, Fourier harmonics and Bode plots, and electrical-loss trade-offs across three interactive tabs.</p>
+            <span class="card-credit">Acknowledgements: Dr Ognjen Marjanovic, Dr Liam Marsh and Dr Judith Apsley.</span>
+            <span class="open">Open demonstration →</span>
+          </a>
+        </div>
+      </section>
     </section>
     <section aria-labelledby="discrete-time">
-      <h2 id="discrete-time">Discrete-time systems and stochastic signals</h2>
-      <div class="grid">
-        <a class="card" href="DT_Convolution_Studio.html">
-          <span class="tag">Chapter 12 · Discrete-time LTI systems</span>
-          <h3>DT Convolution Studio</h3>
-          <p>Decompose a sequence into unit pulses, build the shifted pulse responses, then reverse, shift and sum at a fixed observation index. Explore signed contributions, delay, averaging, accumulation and causal first-order recursions.</p>
-          <span class="open">Open demonstration →</span>
-        </a>
-        <a class="card" href="Coin_Flip_Autocorrelation_Studio.html">
-          <span class="tag">Chapter 12 · Stochastic signals</span>
-          <h3>Coin Flip &amp; Autocorrelation Studio</h3>
-          <p>Flip fair coins, align samples at a chosen lag, count signed products and build the estimated autocorrelation. Replay the notes example and average independent experiments to explore white noise.</p>
-          <span class="open">Open demonstration →</span>
-        </a>
-        <a class="card" href="First_Order_Noise_Studio.html">
-          <span class="tag">Extra-curricular · Discrete-time systems</span>
-          <h3>First-Order Noise Studio</h3>
-          <p>Explore how a first-order DT system changes white noise, output variance and autocorrelation, and the trade-off between noise reduction and response speed. <strong>Completely extracurricular, but fun!</strong></p>
-          <span class="open">Open demonstration</span>
-        </a>
-      </div>
-    </section>
-    <section aria-labelledby="case-studies">
-      <h2 id="case-studies">Case studies</h2>
-      <div class="grid">
-        <a class="card" href="peak_rectifier_animation.html">
-          <span class="tag">Circuits &amp; systems</span>
-          <h3>Peak Rectifier Animation</h3>
-          <p>Explore the behaviour of a peak rectifier through an interactive demonstration.</p>
-          <span class="open">Open demonstration →</span>
-        </a>
-        <a class="card" href="rc_sinusoidal_response_static_slider.html">
-          <span class="tag">First-order systems</span>
-          <h3>RC Circuit: Sinusoidal Response</h3>
-          <p>Change the input frequency, time constant and initial capacitor voltage. Explore the steady-state, transient and total responses.</p>
-          <span class="open">Open demonstration →</span>
-        </a>
-        <a class="card" href="rlc_capacitor_response_static_slider.html">
-          <span class="tag">Second-order systems</span>
-          <h3>RLC Studio: Time and Frequency Response</h3>
-          <p>Explore sinusoidal and step inputs across six voltage outputs (C, R, L, RC, LC and RL). Compare transients, pole–zero cancellation and Bode magnitude/phase plots.</p>
-          <span class="open">Open demonstration →</span>
-        </a>
-        <a class="card" href="DC_Motor_PWM_Studio.html">
-          <span class="tag">Chapter 11 · DC motors and PWM</span>
-          <h3>PWM Motor Studio</h3>
-          <p>Explore PWM motor start-up and duty-ratio steps, Fourier harmonics and Bode plots, and electrical-loss trade-offs across three interactive tabs.</p>
-          <span class="card-credit">Acknowledgements: Dr Ognjen Marjanovic, Dr Liam Marsh and Dr Judith Apsley.</span>
-          <span class="open">Open demonstration →</span>
-        </a>
-      </div>
+      <h2 id="discrete-time">Part 2 · Discrete time</h2>
+      <section aria-labelledby="sampling">
+        <h3 id="sampling">Sampling and aliasing</h3>
+        <div class="grid">
+          <a class="card" href="Sampling_ZOH_Studio.html">
+            <span class="tag">Chapter 12 · Discrete-time signals</span>
+            <h4>Sampling Studio</h4>
+            <p>Connect CT signals and DT sequences, compare ZOH, causal FOH and linear interpolation, build samples and spectral copies, and explore aliasing and the sampling theorem.</p>
+            <span class="open">Open demonstration →</span>
+          </a>
+          <a class="card" href="Aliasing_Moving_Sine.html">
+            <span class="tag">Chapter 12 · Sampling and aliasing</span>
+            <h4>Aliasing: A Moving Sine Wave</h4>
+            <p>Watch a sine wave cross a fixed time window. Increase its speed at a fixed viewing rate until it appears to move backwards or stand still, then compare with the continuous motion.</p>
+            <span class="open">Open demonstration</span>
+          </a>
+        </div>
+      </section>
+      <section aria-labelledby="dt-tools">
+        <h3 id="dt-tools">Time-domain tools</h3>
+        <div class="grid">
+          <a class="card" href="DT_Convolution_Studio.html">
+            <span class="tag">Chapter 12 · Discrete-time LTI systems</span>
+            <h4>DT Convolution Studio</h4>
+            <p>Decompose a sequence into unit pulses, build the shifted pulse responses, then reverse, shift and sum at a fixed observation index. Explore signed contributions, delay, averaging, accumulation and causal first-order recursions.</p>
+            <span class="open">Open demonstration →</span>
+          </a>
+        </div>
+      </section>
+      <section aria-labelledby="stochastic-signals">
+        <h3 id="stochastic-signals">Stochastic signals and noise</h3>
+        <div class="grid">
+          <a class="card" href="Coin_Flip_Autocorrelation_Studio.html">
+            <span class="tag">Chapter 12 · Stochastic signals</span>
+            <h4>Coin Flip &amp; Autocorrelation Studio</h4>
+            <p>Flip fair coins, align samples at a chosen lag, count signed products and build the estimated autocorrelation. Replay the notes example and average independent experiments to explore white noise.</p>
+            <span class="open">Open demonstration →</span>
+          </a>
+          <a class="card" href="First_Order_Noise_Studio.html">
+            <span class="tag">Extra-curricular · Discrete-time systems</span>
+            <h4>First-Order Noise Studio</h4>
+            <p>Explore how a first-order DT system changes white noise, output variance and autocorrelation, and the trade-off between noise reduction and response speed. <strong>Completely extracurricular, but fun!</strong></p>
+            <span class="open">Open demonstration</span>
+          </a>
+        </div>
+      </section>
     </section>
   </main>
   <footer>Signals &amp; Systems · Interactive learning materials</footer>

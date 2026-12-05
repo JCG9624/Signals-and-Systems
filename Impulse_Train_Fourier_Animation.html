@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a train of Dirac impulses by adding cosines and watch the corresponding lines appear in its Fourier transform.">
+  <title>Impulse Train Fourier Animation | Signals &amp; Systems</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --ink: #192b3b;
+      --muted: #526474;
+      --blue: #315777;
+      --orange: #b84508;
+      --orange-line: #d45d19;
+      --line: #dde3e8;
+      --paper: #fff;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #f3f5f7; color: var(--ink); line-height: 1.55; }
+    .wrap { width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
+    h1, h2, h3, p, figure { margin: 0; }
+    .intro { padding: 20px 0 27px; background: linear-gradient(110deg, #143554, #165a72); color: #fff; }
+    .intro h1 { font-size: clamp(1.95rem, 4.4vw, 3.05rem); line-height: 1.11; letter-spacing: -.035em; }
+    .intro p { margin-top: 8px; color: #e0edf5; max-width: 68ch; }
+    .back { display: inline-block; margin-bottom: 14px; padding: 4px 8px; border: 1px solid #ffffff70; border-radius: 6px; color: #eef7ff; font-size: .875rem; text-decoration: none; }
+    .back:hover { background: #ffffff15; }
+    .workbench { display: grid; grid-template-columns: minmax(240px, 290px) minmax(0, 1fr); gap: 19px; align-items: start; margin-block: 21px; }
+    .controls, .card, .metrics, .theory { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+    .controls { padding: 17px; }
+    h2 { font-size: 1.08rem; letter-spacing: -.015em; }
+    .control { border-top: 1px solid #e7ebef; margin-top: 12px; padding-top: 12px; }
+    .control-heading, .range-ends { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .control label, .control output { font-weight: 650; font-size: .9rem; }
+    .control output { color: var(--orange); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    input[type="range"] { display: block; width: 100%; height: 30px; margin: 5px 0 0; accent-color: var(--orange); cursor: pointer; }
+    .range-ends { font-size: .8rem; color: var(--muted); }
+    .action-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+    button { flex: 1 1 auto; padding: 6px 10px; border: 1px solid #cbd5dd; border-radius: 7px; background: #fff; color: var(--ink); cursor: pointer; font: 650 .875rem system-ui, sans-serif; min-height: 40px; }
+    button:hover { border-color: var(--orange); background: #fff9f4; }
+    button.primary { background: #a83c05; color: #fff; border-color: #a83c05; }
+    button.primary:hover { background: #863005; }
+    :is(a, button, input, summary):focus-visible { outline: 3px solid #c0531c; outline-offset: 3px; }
+    .method { margin-top: 17px; padding: 12px 10px; background: #f5f7fa; border-radius: 8px; }
+    .method > div, .pair-equation { overflow-x: auto; }
+    .method h3 { margin-bottom: 6px; font-size: .9rem; }
+    .method math { font-size: .9rem; }
+    .method p { margin-top: 7px; font-size: .875rem; color: var(--muted); }
+    .results { display: grid; min-width: 0; gap: 12px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .metrics div { padding: 9px 14px; }
+    .metrics div + div { border-left: 1px solid var(--line); }
+    .metrics span { display: block; font-size: .83rem; color: var(--muted); }
+    .metrics strong { display: block; font-variant-numeric: tabular-nums; }
+    .card { min-width: 0; overflow: hidden; }
+    figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 11px 14px 3px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: .875rem; color: var(--muted); }
+    .key { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .key::before { content: ""; width: 15px; border-top: 2px solid var(--orange-line); }
+    .key.guide::before { border-top: 2px dashed #8195a7; }
+    canvas { display: block; width: 100%; height: 184px; }
+    #comb-time { height: 209px; }
+    .figure-note { padding: 7px 14px 10px; border-top: 1px solid #ecf0f3; font-size: .875rem; color: var(--muted); }
+    .comb-area { color: var(--ink); font-size: 1.06rem; padding-block: 3px; }
+    .theory { border-left: 3px solid var(--orange-line); padding: 13px 15px; }
+    .theory p { color: var(--muted); font-size: .91rem; }
+    .pair-equation { padding-block: 7px; font-size: clamp(.9rem, 2.9vw, 1.16rem); }
+    .recording { padding: 11px 14px; }
+    .recording summary { width: fit-content; cursor: pointer; font-weight: 650; }
+    .recording video { display: block; width: 100%; aspect-ratio: 16/9; background: #14273b; margin: 10px auto; border-radius: 5px; }
+    .recording a { color: #93501f; text-underline-offset: .15em; }
+    footer { margin-block: 24px; color: var(--muted); font-size: .82rem; }
+    @media (max-width: 680px) {
+      .wrap { width: calc(100% - 26px); }
+      .workbench { grid-template-columns: minmax(0, 1fr); margin-block: 14px; }
+      .metrics div { padding-inline: 8px; }
+      .metrics span { line-height: 1.2; }
+      canvas { height: 167px; }
+      #comb-time { height: 187px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="intro">
+    <div class="wrap">
+      <a class="back" href="index.html#sampling">Back to sampling resources</a>
+    <h1 id="impulses-title">From cosines to an impulse train</h1>
+    <p>Build the Fourier series one harmonic at a time. The cosines reinforce each other at integer multiples of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>s</mi></msub><annotation encoding="application/x-tex">T_s</annotation></semantics></math>.</p>
+    </div>
+  </header>
+
+<main class="wrap" aria-labelledby="impulses-title">
+  <div class="workbench">
+    <aside class="controls" aria-label="Impulse train controls">
+      <h2>Harmonic sum</h2>
+      <div class="control">
+        <div class="control-heading"><label for="harmonics">Highest harmonic <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></label><output id="harmonics-value" for="harmonics"></output></div>
+        <input id="harmonics" type="range" min="0" max="32" step="1" value="3">
+        <div class="range-ends"><span>DC only</span><span>32 harmonics</span></div>
+        <div class="action-row"><button class="primary" type="button" id="harmonics-play">Play buildup</button><button type="button" id="harmonics-reset">Reset</button></div>
+      </div>
+      <div class="control">
+        <div class="control-heading"><label for="comb-rate">Line spacing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>s</mi></msub><annotation encoding="application/x-tex">f_s</annotation></semantics></math></label><output id="comb-rate-value" for="comb-rate"></output></div>
+        <input id="comb-rate" type="range" min="1" max="5" step="0.5" value="2">
+        <div class="range-ends"><span>1 Hz</span><span>5 Hz</span></div>
+      </div>
+      <div class="method">
+        <h3>Finite cosine sum</h3>
+        <div><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>f</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">p_N(t)=f_s</annotation></semantics></math><br><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow></mrow><mo>+</mo><mn>2</mn><msub><mi>f</mi><mi>s</mi></msub><msubsup><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mi>n</mi><msub><mi>f</mi><mi>s</mi></msub><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">{}+2f_s\sum_{n=1}^{N}\cos(2\pi n f_s t)</annotation></semantics></math></div>
+        <p>At each multiple of <i>T</i><sub>s</sub>, every cosine equals 1. The DC term contributes the line at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f=0</annotation></semantics></math>. Each cosine adds a pair of lines at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mi>n</mi><msub><mi>f</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">\pm nf_s</annotation></semantics></math>.</p>
+      </div>
+    </aside>
+    <div class="results">
+      <div class="metrics" aria-label="Impulse train summary">
+        <div><span>Time spacing</span><strong id="comb-period"></strong></div>
+        <div><span>Spectral lines</span><strong id="comb-lines"></strong></div>
+        <div><span>Peak height</span><strong id="comb-peak"></strong></div>
+      </div>
+      <figure class="card">
+        <figcaption><h2>Time domain</h2><div class="legend"><span class="key output"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p_N(t)</annotation></semantics></math></span><span class="key guide">Multiples of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>s</mi></msub><annotation encoding="application/x-tex">T_s</annotation></semantics></math></span></div></figcaption>
+        <canvas id="comb-time" aria-label="Finite cosine sum with the signed area shaded between minus and plus half a sampling period" role="img"></canvas>
+        <div class="figure-note"><p class="comb-area"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mrow><mi>−</mi><msub><mi>T</mi><mi>s</mi></msub><mi>/</mi><mn>2</mn></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub><mi>/</mi><mn>2</mn></mrow></msubsup><msub><mi>p</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>=</mo><mn>1</mn><mspace width="2.0em"></mspace><mrow><mtext mathvariant="normal">for every </mtext><mspace width="0.333em"></mspace></mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">\displaystyle\int_{-T_s/2}^{T_s/2} p_N(t)\,\mathrm{d}t=1\qquad\text{for every }N</annotation></semantics></math></p><p>Each cosine integrates to zero over the shaded period. The DC term contributes <i>f</i><sub>s</sub><i>T</i><sub>s</sub> = 1. The vertical axis rescales as the peaks grow.</p></div>
+      </figure>
+      <figure class="card">
+        <figcaption><h2>Frequency domain</h2><div class="legend"><span class="key output"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P_N(f)</annotation></semantics></math></span></div></figcaption>
+        <canvas id="comb-frequency" aria-label="Two-sided line spectrum with a DC line and symmetric pairs of harmonics" role="img"></canvas>
+        <div class="figure-note"><p>The arrows mark Dirac impulses. Their heights represent the weight <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>s</mi></msub><annotation encoding="application/x-tex">f_s</annotation></semantics></math> of each line.</p></div>
+      </figure>
+      <div class="theory">
+        <h2>The Fourier transform pair</h2>
+        <div class="pair-equation"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi>ℤ</mi></mrow></msub><mi>δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>k</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="1.0em"></mspace><mo>↔</mo><mspace width="1.0em"></mspace><msub><mi>f</mi><mi>s</mi></msub><msub><mo>∑</mo><mrow><mi>n</mi><mo>∈</mo><mi>ℤ</mi></mrow></msub><mi>δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mo>−</mo><mi>n</mi><msub><mi>f</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>f</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">\sum_{k\in\mathbb Z}\delta(t-kT_s)\quad\longleftrightarrow\quad f_s\sum_{n\in\mathbb Z}\delta(f-nf_s),\qquad f_s=1/T_s</annotation></semantics></math></div>
+        <p>The finite sums converge in the distributional sense. They keep oscillating between the peaks as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> grows. The limit gives unit impulses at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>k</mi><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">t=kT_s</annotation></semantics></math> when the sums are integrated against smooth test functions.</p>
+      </div>
+
+      <details class="card recording">
+        <summary>Watch the 19-second lecture animation</summary>
+        <video controls playsinline preload="none" aria-label="Recording of the cosine buildup and its Fourier transform">
+          <source src="Impulse_Train_Fourier_Animation.mp4" type="video/mp4">
+        </video>
+        <p><a href="Impulse_Train_Fourier_Animation.mp4" download>Download the MP4</a></p>
+      </details>
+    </div>
+  </div>
+
+</main>
+<footer class="wrap">Prompts provided by Joaquin Carrasco · Code produced by ChatGPT · Signals &amp; Systems</footer>
+<script>
+"use strict";
+
+const colours = {
+  blue: "#315777",
+  orange: "#b84508",
+  orangeLine: "#d45d19",
+  grid: "#e8edf1",
+  axis: "#9aabb8",
+  guide: "#91a4b3",
+  text: "#526474",
+};
+
+function numberLabel(value, digits = 3) {
+  return String(Number(value.toFixed(digits))).replace("-", "−");
+}
+
+function plot(canvas, options, draw) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height) return;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+  const left = 47;
+  const right = width - 20;
+  const top = 10;
+  const bottom = height - 38;
+  const x = value => left + (value - options.xMin) / (options.xMax - options.xMin) * (right - left);
+  const y = value => bottom - (value - options.yMin) / (options.yMax - options.yMin) * (bottom - top);
+
+  function line(x1, y1, x2, y2, colour, stroke = 1, dash = []) {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = stroke;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function point(px, py, colour, radius = 3) {
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(px, py, radius, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  function arrow(px, base, peak, colour, dashed = false, halfWidth = 4) {
+    line(px, base, px, peak + 2, colour, 1.75, dashed ? [4, 3] : []);
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.moveTo(px, peak);
+    ctx.lineTo(px - halfWidth, peak + 7);
+    ctx.lineTo(px + halfWidth, peak + 7);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function curve(points, colour, stroke = 2) {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = stroke;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    points.forEach(([px, py], index) => {
+      if (index === 0) ctx.moveTo(x(px), y(py));
+      else ctx.lineTo(x(px), y(py));
+    });
+    ctx.stroke();
+  }
+
+  const graph = { ctx, x, y, left, right, top, bottom, line, point, arrow, curve };
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(left - 5, top, right - left + 10, bottom - top);
+  ctx.clip();
+  options.beforeGrid?.(graph);
+  for (const tick of options.xTicks) line(x(tick), top, x(tick), bottom, colours.grid);
+  for (const tick of options.yTicks) {
+    line(left, y(tick), right, y(tick), tick === 0 ? colours.axis : colours.grid);
+  }
+  draw(graph);
+  ctx.restore();
+
+  ctx.fillStyle = colours.text;
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  for (const tick of options.xTicks) {
+    ctx.fillText(options.xFormat?.(tick) ?? numberLabel(tick, 2), x(tick), bottom + 5);
+  }
+  ctx.font = 'italic 13px Georgia, serif';
+  ctx.fillText(options.xLabel, (left + right) / 2, bottom + 22);
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (const tick of options.yTicks) {
+    ctx.fillText(numberLabel(tick, 2), left - 7, y(tick));
+  }
+}
+
+function cosineComb(time, rate, limit) {
+  let sum = 1;
+  for (let index = 1; index <= limit; index++) {
+    sum += 2 * Math.cos(2 * Math.PI * index * rate * time);
+  }
+  return rate * sum;
+}
+
+
+const byId = id => document.getElementById(id);
+const numeric = id => Number(byId(id).value);
+const fill = (id, value) => {
+  const element = byId(id);
+  const text = String(value);
+  if (element.textContent !== text) element.textContent = text;
+};
+const points = (from, to, count, value) => Array.from({ length: count + 1 }, (_, index) => {
+  const coordinate = from + (to - from) * index / count;
+  return [coordinate, value(coordinate)];
+});
+
+
+let harmonicTimer = null;
+
+function renderComb() {
+  const limit = numeric("harmonics");
+  const maxHarmonics = Number(byId("harmonics").max);
+  const rate = numeric("comb-rate");
+  const period = 1 / rate;
+  const peak = rate * (2 * limit + 1);
+  const halfPeriod = period / 2;
+  const signal = time => cosineComb(time, rate, limit);
+  fill("harmonics-value", limit);
+  fill("comb-rate-value", `${rate} Hz`);
+  fill("comb-period", `${numberLabel(period)} s`);
+  fill("comb-lines", 2 * limit + 1);
+  fill("comb-peak", numberLabel(peak));
+  fill("harmonics-play", harmonicTimer === null ? "Play buildup" : "Pause buildup");
+  plot(byId("comb-time"), {
+    xMin: -1.5 * period, xMax: 1.5 * period,
+    xTicks: [-period, -halfPeriod, 0, halfPeriod, period], xLabel: "t (s)",
+    yMin: -0.40 * peak, yMax: peak * 1.1, yTicks: [-peak / 3, 0, peak / 2, peak],
+    xFormat: tick => {
+      if (tick === 0) return "0";
+      const sign = tick < 0 ? "−" : "";
+      return sign + (Math.abs(tick) === halfPeriod ? "Tₛ/2" : "Tₛ");
+    },
+  }, ({ ctx, x, y, top, bottom, line, curve, point }) => {
+    for (const multiple of [-1, 0, 1]) line(x(multiple * period), top, x(multiple * period), bottom, colours.guide, 1, [3, 4]);
+    for (const boundary of [-halfPeriod, halfPeriod]) {
+      line(x(boundary), top, x(boundary), bottom, "#b97e59", 1, [3, 4]);
+    }
+    ctx.fillStyle = "#e78f5240";
+    ctx.beginPath();
+    ctx.moveTo(x(-halfPeriod), y(0));
+    for (const [time, value] of points(-halfPeriod, halfPeriod, 512, signal)) {
+      ctx.lineTo(x(time), y(value));
+    }
+    ctx.lineTo(x(halfPeriod), y(0));
+    ctx.closePath();
+    ctx.fill();
+    curve(points(-1.5 * period, 1.5 * period, 1536, signal), colours.orangeLine, 2);
+    for (const multiple of [-1, 0, 1]) point(x(multiple * period), y(peak), colours.orange, 3);
+  });
+
+  const edge = maxHarmonics * rate;
+  const padding = 1.5 * rate;
+  plot(byId("comb-frequency"), {
+    xMin: -edge - padding, xMax: edge + padding,
+    xTicks: [-edge, -edge / 2, 0, edge / 2, edge], xLabel: "f (Hz)",
+    yMin: -0.08 * rate, yMax: 1.23 * rate, yTicks: [0, rate],
+  }, ({ x, y, arrow }) => {
+    const halfWidth = Math.min(4, (x(rate) - x(0)) * 0.4);
+    for (let index = -limit; index <= limit; index++) {
+      arrow(x(index * rate), y(0), y(rate), colours.orange, false, halfWidth);
+    }
+  });
+}
+
+function stopComb() {
+  clearInterval(harmonicTimer);
+  harmonicTimer = null;
+}
+
+byId("harmonics-play").addEventListener("click", () => {
+  if (harmonicTimer !== null) stopComb();
+  else {
+    const harmonics = byId("harmonics");
+    if (Number(harmonics.value) >= Number(harmonics.max)) harmonics.value = 0;
+    harmonicTimer = setInterval(() => {
+      harmonics.value = Number(harmonics.value) + 1;
+      if (harmonics.value === harmonics.max) stopComb();
+      renderComb();
+    }, 310);
+  }
+  renderComb();
+});
+byId("harmonics-reset").addEventListener("click", () => {
+  stopComb();
+  byId("harmonics").value = 0;
+  renderComb();
+});
+byId("harmonics").addEventListener("input", () => {
+  stopComb();
+  renderComb();
+});
+byId("comb-rate").addEventListener("input", renderComb);
+
+
+renderComb();
+new ResizeObserver(renderComb).observe(document.querySelector(".results"));
+</script>
+</body>
+</html>

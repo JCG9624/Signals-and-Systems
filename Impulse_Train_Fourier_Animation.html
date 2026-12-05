@@ -79,6 +79,21 @@
       canvas { height: 167px; }
       #comb-time { height: 187px; }
     }
+
+    [hidden] { display: none !important; }
+    .tabs { display: flex; column-gap: 22px; border-bottom: 1px solid var(--line); margin-top: 12px; }
+    .tabs button { flex: none; padding: 10px 1px; border: 0; border-radius: 0; border-bottom: 3px solid transparent; background: none; }
+    .tabs button[aria-selected="true"] { color: var(--orange); border-bottom-color: var(--orange-line); }
+    .proof-stack { display: grid; gap: 13px; }
+    .proof-stack > .card:not(figure) { padding: 13px 15px; }
+    .proof-stack p + p, .proof-stack h2 + p { margin-top: 6px; }
+    .proof-stack p { color: var(--muted); }
+    .proof-stack h3 { font-size: .96rem; margin-top: 17px; margin-bottom: 4px; }
+    .proof-stack .pair-equation { padding-block: 6px; }
+    .key.inside::before { border-color: var(--orange-line); }
+    .key.outside::before { border-color: var(--blue); }
+    .proof-controls { margin-bottom: 12px; }
+    #proof-plot { height: clamp(195px, 24vw, 272px); }
   </style>
 </head>
 <body>
@@ -91,6 +106,11 @@
   </header>
 
 <main class="wrap" aria-labelledby="impulses-title">
+  <div class="tabs" role="tablist" aria-label="Impulse train demonstration">
+    <button type="button" role="tab" id="animation-tab" aria-controls="animation" aria-selected="true">Animation</button>
+    <button type="button" role="tab" id="proof-tab" aria-controls="proof" aria-selected="false" tabindex="-1">Mathematical proof</button>
+  </div>
+  <section id="animation" role="tabpanel" aria-labelledby="animation-tab">
   <div class="workbench">
     <aside class="controls" aria-label="Impulse train controls">
       <h2>Harmonic sum</h2>
@@ -130,7 +150,7 @@
       <div class="theory">
         <h2>The Fourier transform pair</h2>
         <div class="pair-equation"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi>ℤ</mi></mrow></msub><mi>δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>k</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="1.0em"></mspace><mo>↔</mo><mspace width="1.0em"></mspace><msub><mi>f</mi><mi>s</mi></msub><msub><mo>∑</mo><mrow><mi>n</mi><mo>∈</mo><mi>ℤ</mi></mrow></msub><mi>δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mo>−</mo><mi>n</mi><msub><mi>f</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>f</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">\sum_{k\in\mathbb Z}\delta(t-kT_s)\quad\longleftrightarrow\quad f_s\sum_{n\in\mathbb Z}\delta(f-nf_s),\qquad f_s=1/T_s</annotation></semantics></math></div>
-        <p>The finite sums converge in the distributional sense. They keep oscillating between the peaks as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> grows. The limit gives unit impulses at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>k</mi><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">t=kT_s</annotation></semantics></math> when the sums are integrated against smooth test functions.</p>
+        <p>The curve stays oscillatory between the peaks. For example, at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><msub><mi>T</mi><mi>s</mi></msub><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">t=T_s/2</annotation></semantics></math> the partial sum is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>T</mi><mi>s</mi></msub><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>f</mi><mi>s</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>N</mi></msup></mrow><annotation encoding="application/x-tex">p_N(T_s/2)=f_s(-1)^N</annotation></semantics></math>. The signed area concentrates at the peaks, as shown in the mathematical proof.</p>
       </div>
 
       <details class="card recording">
@@ -142,7 +162,61 @@
       </details>
     </div>
   </div>
+  </section>
 
+  <section id="proof" role="tabpanel" aria-labelledby="proof-tab" hidden>
+    <div class="workbench">
+      <aside class="controls" aria-label="Signed area controls">
+        <h2>Integration settings</h2>
+        <div class="control proof-controls">
+          <div class="control-heading"><label for="proof-width">Half-width <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mi>/</mi><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">\epsilon/T_s</annotation></semantics></math></label><output for="proof-width" id="proof-width-value"></output></div>
+          <input type="range" id="proof-width" min="0.05" max="0.45" step="0.01" value="0.15">
+          <div class="range-ends"><span>0.05</span><span>0.45</span></div>
+        </div>
+        <div class="control">
+          <div class="control-heading"><label for="proof-harmonic">Inspect harmonic <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></label><output for="proof-harmonic" id="proof-harmonic-value"></output></div>
+          <input type="range" id="proof-harmonic" min="0" max="128" step="1" value="32">
+          <div class="range-ends"><span>DC only</span><span>128 harmonics</span></div>
+        </div>
+      </aside>
+      <div class="proof-stack">
+        <figure class="card">
+          <figcaption>
+            <h2>Signed area around the central peak</h2>
+            <div class="legend"><span class="key inside">Inside <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mi>ϵ</mi><mo>,</mo><mi>ϵ</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-\epsilon,\epsilon]</annotation></semantics></math></span><span class="key outside">Outside, within the period</span></div>
+          </figcaption>
+          <canvas id="proof-plot" role="img" aria-label="Signed area inside the central interval tends to one and signed area outside tends to zero as the number of harmonics increases"></canvas>
+          <div class="metrics" aria-label="Signed areas at the selected harmonic">
+            <div><span>Inside</span><strong id="proof-inside"></strong></div>
+            <div><span>Outside</span><strong id="proof-outside"></strong></div>
+            <div><span>Whole period</span><strong>1</strong></div>
+          </div>
+          <div class="figure-note">
+            <p>Fix the interval width and follow the curves as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> increases. The positive and negative lobes outside the central interval cancel increasingly closely. The signed area inside can overshoot 1.</p>
+          </div>
+        </figure>
+
+        <section class="card" aria-labelledby="proof-cancellation">
+          <h2 id="proof-cancellation">Why the signed area concentrates</h2>
+          <p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><msub><mi>T</mi><mi>s</mi></msub><mi>/</mi><mn>2</mn><mo>,</mo><msub><mi>T</mi><mi>s</mi></msub><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">I=[-T_s/2,T_s/2]</annotation></semantics></math> and fix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>ϵ</mi><mo>&lt;</mo><msub><mi>T</mi><mi>s</mi></msub><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">0&lt;\epsilon&lt;T_s/2</annotation></semantics></math>. The DC term contributes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>s</mi></msub><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">f_sT_s=1</annotation></semantics></math> over <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>. Every cosine completes an integer number of cycles there, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∫</mo><mi>I</mi></msub><msub><mi>p</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\int_I p_N(t)\,\mathrm{d}t=1</annotation></semantics></math> for every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>.</p>
+          <p>The finite cosine sum can be written as a Dirichlet kernel. Away from the points <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>k</mi><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">t=kT_s</annotation></semantics></math>,</p>
+          <div class="pair-equation"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>f</mi><mi>s</mi></msub><mfrac><mrow><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>N</mi></msub><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>t</mi><mi>/</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>λ</mi><mi>N</mi></msub><mo>=</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>N</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>π</mi></mrow><msub><mi>T</mi><mi>s</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\displaystyle p_N(t)=f_s\frac{\sin(\lambda_N t)}{\sin(\pi t/T_s)},\qquad \lambda_N=\frac{(2N+1)\pi}{T_s}.</annotation></semantics></math></div>
+          <p>On each of the two outer intervals <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><msub><mi>T</mi><mi>s</mi></msub><mi>/</mi><mn>2</mn><mo>,</mo><mi>−</mi><mi>ϵ</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-T_s/2,-\epsilon]</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>ϵ</mi><mo>,</mo><msub><mi>T</mi><mi>s</mi></msub><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[\epsilon,T_s/2]</annotation></semantics></math>, the factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>f</mi><mi>s</mi></msub><mi>/</mi><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>t</mi><mi>/</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g(t)=f_s/\sin(\pi t/T_s)</annotation></semantics></math> is smooth and bounded. For either interval <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[a,b]</annotation></semantics></math>, integration by parts gives</p>
+          <div class="pair-equation"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>N</mi></msub><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>=</mo><msubsup><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mfrac><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>N</mi></msub><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msub><mi>λ</mi><mi>N</mi></msub></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mi>a</mi><mi>b</mi></msubsup><mo>+</mo><mfrac><mn>1</mn><msub><mi>λ</mi><mi>N</mi></msub></mfrac><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>g</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>N</mi></msub><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\displaystyle\int_a^b g(t)\sin(\lambda_Nt)\,\mathrm{d}t=\left[-\frac{g(t)\cos(\lambda_Nt)}{\lambda_N}\right]_{a}^{b}+\frac{1}{\lambda_N}\int_a^b g&#39;(t)\cos(\lambda_Nt)\,\mathrm{d}t.</annotation></semantics></math></div>
+          <p>Both terms tend to zero because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">g&#39;</annotation></semantics></math> are bounded on the fixed interval and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>N</mi></msub><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">\lambda_N\to\infty</annotation></semantics></math>. Subtract the two outer integrals from the whole-period integral to obtain</p>
+          <div class="pair-equation"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>lim</mo><mrow><mi>N</mi><mo>→</mo><mi>∞</mi></mrow></msub><msubsup><mo>∫</mo><mrow><mi>−</mi><mi>ϵ</mi></mrow><mi>ϵ</mi></msubsup><msub><mi>p</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\displaystyle\lim_{N\to\infty}\int_{-\epsilon}^{\epsilon}p_N(t)\,\mathrm{d}t=1.</annotation></semantics></math></div>
+        </section>
+
+        <section class="card" aria-labelledby="proof-limit">
+          <h2 id="proof-limit">Why the limit is a Dirac delta</h2>
+          <p>Take any smooth test function <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math> on the period. Since the total signed area is 1,</p>
+          <div class="pair-equation"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∫</mo><mi>I</mi></msub><msub><mi>p</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>−</mo><mi>φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>f</mi><mi>s</mi></msub><msub><mo>∫</mo><mi>I</mi></msub><mfrac><mrow><mi>φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>t</mi><mi>/</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>N</mi></msub><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\displaystyle\int_I p_N(t)\varphi(t)\,\mathrm{d}t-\varphi(0)=f_s\int_I\frac{\varphi(t)-\varphi(0)}{\sin(\pi t/T_s)}\sin(\lambda_Nt)\,\mathrm{d}t.</annotation></semantics></math></div>
+          <p>The numerator and denominator of the quotient both vanish at zero, and the denominator has a simple zero there. The quotient extends smoothly through zero, with value <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>s</mi></msub><mi>φ</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>π</mi></mrow><annotation encoding="application/x-tex">T_s\varphi&#39;(0)/\pi</annotation></semantics></math>. The same integration-by-parts argument makes the right-hand side tend to zero.</p>
+          <p>Thus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∫</mo><mi>I</mi></msub><msub><mi>p</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>→</mo><mi>φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\int_I p_N(t)\varphi(t)\,\mathrm{d}t\to\varphi(0)</annotation></semantics></math>, which is the defining action of a unit delta. Moving the argument to each sampling period gives the impulse train <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi>ℤ</mi></mrow></msub><mi>δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>k</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_{k\in\mathbb{Z}}\delta(t-kT_s)</annotation></semantics></math>.</p>
+        </section>
+      </div>
+    </div>
+  </section>
 </main>
 <footer class="wrap">Prompts provided by Joaquin Carrasco · Code produced by ChatGPT · Signals &amp; Systems</footer>
 <script>
@@ -358,8 +432,88 @@ byId("harmonics").addEventListener("input", () => {
 byId("comb-rate").addEventListener("input", renderComb);
 
 
-renderComb();
-new ResizeObserver(renderComb).observe(document.querySelector(".results"));
+function centralAreas(fraction, count) {
+  const areas = [[0, 2 * fraction]];
+  for (let harmonic = 1; harmonic <= count; harmonic++) {
+    const term = 2 * Math.sin(2 * Math.PI * harmonic * fraction) / (Math.PI * harmonic);
+    areas.push([harmonic, areas[harmonic - 1][1] + term]);
+  }
+  return areas;
+}
+
+function renderProof() {
+  const fraction = numeric("proof-width");
+  const harmonic = numeric("proof-harmonic");
+  const maxHarmonic = Number(byId("proof-harmonic").max);
+  const inside = centralAreas(fraction, maxHarmonic);
+  const outside = inside.map(([n, area]) => [n, 1 - area]);
+  const peak = Math.max(1.23, ...inside.map(([, area]) => area), ...outside.map(([, area]) => area));
+  const margin = peak - 1 + 0.04;
+
+  fill("proof-width-value", fraction.toFixed(2));
+  fill("proof-harmonic-value", harmonic);
+  fill("proof-inside", numberLabel(inside[harmonic][1], 4));
+  fill("proof-outside", numberLabel(outside[harmonic][1], 4));
+  plot(byId("proof-plot"), {
+    xMin: 0, xMax: maxHarmonic, xTicks: [0, 32, 64, 96, maxHarmonic], xLabel: "N (highest harmonic)",
+    yMin: -margin, yMax: 1 + margin, yTicks: [0, 0.5, 1],
+  }, ({ x, y, left, right, top, bottom, line, point, curve }) => {
+    for (const limit of [0, 1]) line(left, y(limit), right, y(limit), colours.guide, 1, [4, 4]);
+    line(x(harmonic), top, x(harmonic), bottom, colours.guide, 1, [3, 4]);
+    curve(inside, colours.orangeLine, 2);
+    curve(outside, colours.blue, 2);
+    point(x(harmonic), y(inside[harmonic][1]), colours.orange, 4);
+    point(x(harmonic), y(outside[harmonic][1]), colours.blue, 4);
+  });
+}
+
+const tabs = [byId("animation-tab"), byId("proof-tab")];
+let activeTab = tabs[0];
+
+function drawActive() {
+  if (activeTab === tabs[1]) renderProof();
+  else renderComb();
+}
+
+function selectTab(tab) {
+  activeTab = tab;
+  for (const item of tabs) {
+    const selected = tab === item;
+    item.setAttribute("aria-selected", String(selected));
+    item.tabIndex = selected ? 0 : -1;
+    byId(item.getAttribute("aria-controls")).hidden = !selected;
+  }
+  if (tab === tabs[1]) stopComb();
+  drawActive();
+}
+
+function readTabFromHash() {
+  selectTab(location.hash === "#proof" ? tabs[1] : tabs[0]);
+}
+
+function activateTab(tab) {
+  const panel = tab.getAttribute("aria-controls");
+  history.replaceState(null, "", "#" + panel);
+  selectTab(tab);
+}
+
+for (const tab of tabs) {
+  tab.addEventListener("click", () => activateTab(tab));
+  tab.addEventListener("keydown", event => {
+    const other = tabs[tab === tabs[0] ? 1 : 0];
+    const next = { ArrowLeft: other, ArrowRight: other, Home: tabs[0], End: tabs[1] }[event.key];
+    if (!next) return;
+    event.preventDefault();
+    activateTab(next);
+    next.focus();
+  });
+}
+
+byId("proof-width").addEventListener("input", renderProof);
+byId("proof-harmonic").addEventListener("input", renderProof);
+window.addEventListener("hashchange", readTabFromHash);
+readTabFromHash();
+new ResizeObserver(drawActive).observe(document.querySelector("main"));
 </script>
 </body>
 </html>

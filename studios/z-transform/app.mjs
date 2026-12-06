@@ -238,8 +238,10 @@ function drawPlane(id,geometry=false){
     if(r.im>=0){c.font='12px system-ui';c.fillStyle=colour(g);c.textAlign='left';c.fillText(`${g.kind==='pole'?'P':'Z'}${g.id}${g.form==='pair'&&g.im===0?' ×2':''}`,x+10,y-11);}
     c.globalAlpha=1;
   }
-  c.fillStyle=colours.total;c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.arc(qx,qy,5.5,0,TAU);c.fill();c.stroke();
-  if(geometry){c.font='13px system-ui';c.fillStyle=colours.total;c.textAlign=qx>w*.65?'right':'left';c.fillText('z = eʲᶿ',qx+(qx>w*.65?-10:10),qy-14);}
+  if(geometry){
+    c.fillStyle=colours.total;c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.arc(qx,qy,5.5,0,TAU);c.fill();c.stroke();
+    c.font='13px system-ui';c.fillStyle=colours.total;c.textAlign=qx>w*.65?'right':'left';c.fillText('z = eʲᶿ',qx+(qx>w*.65?-10:10),qy-14);
+  }
   c.restore();c.font='12px system-ui';c.fillStyle=colours.text;c.textAlign='center';
   for(let t=Math.ceil(-state.range/step)*step;t<=state.range+step*.01;t+=step){if(Math.abs(t)>1e-10)c.fillText(fmt(t,2),X(t),Math.min(m.bottom,oy+16));}
   c.textAlign='right';for(let t=Math.ceil(-state.range/step)*step;t<=state.range+step*.01;t+=step)if(Math.abs(t)>1e-10)c.fillText(fmt(t,2),Math.max(24,ox-7),Y(t));

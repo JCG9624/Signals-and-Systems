@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="An interactive z-transform pole–zero explorer. Build discrete-time transfer functions, trace the unit circle, and explore frequency response, vector geometry, regions of convergence and time response.">
+  <meta name="theme-color" content="#192e45">
+  <title>Z-transform Studio · Pole–Zero Explorer</title>
+  <link rel="stylesheet" href="studios/z-transform/style.css">
+  <script src="vendor/katex.min.js" defer></script>
+  <script type="module" src="studios/z-transform/app.mjs"></script>
+</head>
+<body>
+<nav class="return-nav" aria-label="Course tools"><a href="index.html">Signals &amp; Systems tools</a><a href="Bode_Pole_Zero_Explorer.html">Continuous-time companion</a></nav>
+<main>
+  <header class="top">
+    <div class="brand"><div class="brandmark" aria-hidden="true">z</div><div><p class="eyebrow">Signals &amp; Systems · Discrete time</p><h1>Z-transform Studio</h1><p class="intro">Build a transfer function. Follow its geometry around the unit circle.</p></div></div>
+    <div class="top-actions">
+      <label class="sr-only" for="preset">Load an example</label>
+      <select id="preset">
+        <option value="lowpass">First-order low-pass</option>
+        <option value="negative">Negative real pole</option>
+        <option value="delayed">One-sample delayed system</option>
+        <option value="resonator">Resonant pole pair</option>
+        <option value="notch">Notch filter</option>
+        <option value="average">Two-point moving average</option>
+        <option value="difference">First difference</option>
+        <option value="delay">Pure delay</option>
+        <option value="allpass">All-pass filter</option>
+        <option value="accumulator">Accumulator</option>
+        <option value="unstable">Unstable pole</option>
+        <option value="cancellation">Pole–zero cancellation</option>
+        <option value="empty">Empty plane</option>
+      </select>
+      <button id="undo" disabled title="Undo (Ctrl/Cmd+Z)">Undo</button><button id="redo" disabled title="Redo (Ctrl/Cmd+Shift+Z)">Redo</button>
+      <button id="copy-link">Copy link</button>
+    </div>
+  </header>
+
+  <section class="card formula-card" aria-label="Current transfer function">
+    <div class="formula-forms">
+      <div class="formula-row"><span class="formula-label">Root factors</span><div id="formula-z" class="formula"></div></div>
+      <div class="formula-row"><span class="formula-label">Delay form</span><div id="formula-delay" class="formula smaller"></div></div>
+      <p id="formula-note" class="formula-note"></p>
+    </div>
+    <div class="gain-settings">
+      <label for="gain" class="gain-control">Factor gain K <input type="number" id="gain" step="any" value="0.3"></label>
+      <label class="check"><input type="checkbox" id="dc-lock" checked> Keep DC gain</label>
+      <p id="dc-readout" class="dc-readout"></p>
+      <p id="dc-warning" class="small warning" hidden></p>
+    </div>
+  </section>
+
+  <div class="workspace">
+    <section class="card editor-card" aria-labelledby="plane-title">
+      <div class="card-head"><h2 id="plane-title">Poles &amp; zeros in the z-plane</h2><span id="pole-status" class="badge"></span></div>
+      <div class="plane-tools">
+        <div class="modes" aria-label="Root editing tools">
+          <button class="active" data-mode="move" aria-pressed="true">Move</button>
+          <button data-mode="pole" aria-pressed="false"><span class="pole-symbol">×</span> Add pole</button>
+          <button data-mode="zero" aria-pressed="false"><span class="zero-symbol">○</span> Add zero</button>
+          <button data-mode="erase" aria-pressed="false">Erase</button>
+        </div>
+        <div class="mode-options"><label>Add as <select id="root-form"><option value="real">Real root</option><option value="pair">Conjugate pair</option></select></label><label class="check"><input type="checkbox" id="snap"> Snap to 0.05</label><button id="add-root" title="Add a root, then edit its coordinates below">Add at centre</button></div>
+      </div>
+      <div class="plane-wrap"><canvas id="plane" tabindex="0" role="img" aria-label="Editable z-plane with poles, zeros and the unit circle. Drag roots or use the coordinate fields below. Arrow keys move the selected root."></canvas><span class="axis-label axis-im" data-tex="\operatorname{Im}(z)"></span><span class="axis-label axis-re" data-tex="\operatorname{Re}(z)"></span></div>
+      <div class="plane-footer"><span>× Pole &nbsp; ○ Zero &nbsp; <span class="circle-key"></span> Unit circle</span><div class="zoom"><button id="zoom-in" aria-label="Zoom in">+</button><span id="plane-range">±1.5</span><button id="zoom-out" aria-label="Zoom out">−</button><button id="fit-plane">Fit</button></div></div>
+      <div class="plane-options"><label class="check"><input type="checkbox" id="show-roc"> Shade exterior ROC</label><span id="roc-brief"></span></div>
+      <p class="hint" id="edit-hint" role="status">Drag a root; conjugate pairs move together. Use the fields below for exact positions.</p>
+      <div class="factors-heading"><h3>Factors</h3><span id="factor-count"></span></div>
+      <div class="factor-list" id="factor-list" aria-label="Transfer function factors"></div>
+      <div class="inspector" id="inspector">
+        <div class="inspector-heading"><h3 id="selected-title">Selected factor</h3><label><span class="sr-only">Coordinate system</span><select id="coordinate-mode"><option value="cartesian">Real / imaginary</option><option value="polar">Radius / angle</option></select></label></div>
+        <div class="coordinate-fields"><label><span id="coordinate-label-a">Real part</span><input type="number" id="coordinate-a" step="0.05"></label><label><span id="coordinate-label-b">Imaginary magnitude</span><input type="number" id="coordinate-b" step="0.05"></label><button id="remove-selected">Remove</button></div>
+        <p class="small" id="factor-details"></p>
+      </div>
+      <div class="roc-note" id="roc-note" role="status"></div>
+    </section>
+
+    <section class="card analysis-card" aria-labelledby="analysis-title">
+      <div class="analysis-nav"><h2 id="analysis-title">System response</h2><div class="tabs" role="tablist" aria-label="Analysis view"><button id="tab-geometry" role="tab" data-tab="geometry" aria-controls="geometry-panel" aria-selected="true" class="active">Vector geometry</button><button id="tab-frequency" role="tab" data-tab="frequency" aria-controls="frequency-panel" aria-selected="false" tabindex="-1">Frequency response</button><button id="tab-time" role="tab" data-tab="time" aria-controls="time-panel" aria-selected="false" tabindex="-1">Time response</button></div></div>
+      <div class="example-prompt"><strong id="example-title">First-order low-pass</strong><p id="example-description"></p></div>
+      <div id="frequency-warning" class="warning-banner" role="status" hidden></div>
+
+      <div id="shared-frequency">
+        <div class="frequency-settings"><label>Sampling frequency <span class="inline-input"><input id="sampling-frequency" type="number" min="0.0001" step="any" value="10"> Hz</span></label><label>Frequency axis <select id="frequency-unit"><option value="hz">f (Hz)</option><option value="normalised">f / fₛ (cycles/sample)</option><option value="radians">ω (rad/sample)</option></select></label><label>Sweep interval <select id="frequency-range"><option value="half">DC to Nyquist</option><option value="full">One full period</option></select></label></div>
+        <div class="sweep-controls"><button id="play" class="primary">Play sweep</button><button id="restart">Restart</button><button id="complete">Show full curve</button><label>Speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><label class="check"><input type="checkbox" id="loop"> Loop</label><div class="frequency-slider"><label class="sr-only" for="sweep">Frequency sweep</label><input type="range" id="sweep" min="0" max="1000" step="1" value="250"><output id="frequency-readout" for="sweep"></output></div><label class="probe-control"><span id="probe-label">f (Hz)</span><input type="number" id="probe-frequency" step="any" value="1.25"></label><button id="probe-angle" title="Evaluate at the angle of the selected root">Selected root angle</button></div>
+        <div class="response-options"><label>Contributions <select id="contributions"><option value="none">Total only</option><option value="selected">Selected factor</option><option value="all">All factors</option></select></label><label class="check"><input type="checkbox" id="normalise"> DC-normalise factors</label><label>Magnitude <select id="magnitude-unit"><option value="db">dB</option><option value="linear">Linear</option></select></label><label class="check"><input type="checkbox" id="wrapped"> Wrap phase</label></div>
+        <div id="plot-legend" class="plot-legend"></div>
+      </div>
+
+      <section id="geometry-panel" role="tabpanel" aria-labelledby="tab-geometry">
+        <p class="panel-intro">At each frequency, <span data-tex="z=e^{j2\pi f/f_s}"></span> moves around the unit circle. The vectors from the roots to this point determine the magnitude and phase.</p>
+        <div class="geometry-grid">
+          <div class="geometry-left"><div class="subheading"><h3>Distances &amp; angles</h3><label class="check"><input type="checkbox" id="show-angles"> Angle arcs</label></div><div class="geo-plane-wrap"><canvas id="geometry-plane" role="img" aria-label="Animated unit-circle point with vectors from poles and zeros, with the selected vector highlighted."></canvas><span class="axis-label axis-im" data-tex="\operatorname{Im}(z)"></span><span class="axis-label axis-re" data-tex="\operatorname{Re}(z)"></span></div></div>
+          <div class="geometry-plots"><h3 id="geo-mag-title">Magnitude · dB</h3><canvas id="geometry-magnitude" role="img" aria-label="Magnitude response constructed progressively by the frequency sweep."></canvas><h3>Phase · degrees</h3><canvas id="geometry-phase" role="img" aria-label="Phase response constructed progressively by the frequency sweep."></canvas></div>
+        </div>
+        <div class="geometry-equation"><div id="distance-equation" class="math-block"></div><p id="distance-numbers"></p><p id="geometry-values"></p></div>
+        <div class="contribution-table-wrap"><table class="contribution-table"><caption class="sr-only">Distance and angle contributions at the selected frequency</caption><thead><tr><th>Factor</th><th id="distance-column">Distance(s)</th><th>Magnitude · dB</th><th>Phase · °</th></tr></thead><tbody id="contribution-rows"></tbody></table></div>
+        <p class="panel-footnote" id="geometry-footnote"></p>
+      </section>
+
+      <section id="frequency-panel" role="tabpanel" aria-labelledby="tab-frequency" hidden>
+        <p class="panel-intro">The frequency response is the restriction of <span class="h-symbol">H</span>(z) to the unit circle, provided that the unit circle belongs to the region of convergence.</p>
+        <div class="chart-title"><h3 id="frequency-mag-title">Magnitude · dB</h3><span id="magnitude-readout"></span></div><div class="large-chart"><canvas id="frequency-magnitude" role="img" aria-label="Magnitude of the complete unit-circle response."></canvas></div>
+        <div class="chart-title"><h3>Phase · degrees</h3><span id="phase-readout"></span></div><div class="large-chart"><canvas id="frequency-phase" role="img" aria-label="Phase of the complete unit-circle response."></canvas></div>
+        <p class="plot-readout" id="plot-readout"></p>
+      </section>
+
+      <section id="time-panel" role="tabpanel" aria-labelledby="tab-time" hidden>
+        <p class="panel-intro">Causal response from rest. Stems mark the samples; no continuous-time interpolation is assumed.</p>
+        <div class="time-controls"><label>Input <select id="input-type"><option value="impulse">Impulse</option><option value="step" selected>Step</option><option value="ramp">Ramp</option><option value="sine">Sinusoid</option></select></label><label>Amplitude <input id="input-amplitude" type="number" value="1" step="any"></label><label id="sine-frequency-label" hidden>Frequency (Hz) <input id="sine-frequency" type="number" value="1" step="any"></label><label>Samples <input id="samples" type="number" min="8" max="256" step="1" value="48"></label><label class="check"><input id="show-input" type="checkbox" checked> Show input</label></div>
+        <div class="time-controls axis-controls"><label>Minimum <input id="time-min" type="number" step="any" value="-1"></label><label>Maximum <input id="time-max" type="number" step="any" value="2"></label><label class="check"><input id="time-auto" type="checkbox" checked> Auto amplitude</label></div>
+        <div id="difference-equation" class="difference-equation"></div><p id="input-equation" class="input-equation"></p>
+        <div class="plot-legend"><span><i class="line orange"></i>Output y[n]</span><span id="input-legend"><i class="line blue"></i>Input x[n]</span></div>
+        <div class="time-chart"><canvas id="time-response" tabindex="0" role="img" aria-label="Discrete-time input and output stem plots, calculated from the transfer function with zero initial conditions."></canvas><div id="time-empty" class="chart-empty" hidden></div></div>
+        <p class="plot-readout" id="time-readout"></p><p id="time-status" class="time-status"></p>
+      </section>
+    </section>
+  </div>
+
+  <div class="teaching-notes"><section><h2>From the imaginary axis to the unit circle</h2><p>For a continuous-time system, frequency response follows <span data-tex="s=j2\pi f"></span>. In discrete time it follows <span data-tex="z=e^{j2\pi f/f_s}"></span>. One revolution covers one frequency period; Nyquist is the point <span data-tex="z=-1"></span>.</p></section><section><h2>Poles, convergence &amp; stability</h2><p>For a causal rational transfer function, the ROC lies outside its outermost uncancelled pole. The system is energy-bounded stable exactly when all uncancelled poles lie strictly inside the unit circle. Poles and zeros alone do not specify an ROC without a time-support assumption.</p></section></div>
+  <footer><p>× Poles · ○ Zeros · Conjugate pairs preserve real coefficients · <span class="h-symbol">H</span> in orange</p><div><button id="clear-roots">Clear roots</button><button id="fullscreen">Full screen</button></div></footer>
+</main>
+<div id="toast" role="status" class="toast" hidden></div>
+</body>
+</html>

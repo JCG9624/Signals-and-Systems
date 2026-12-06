@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122d49">
+  <meta name="description" content="Explore discrete-time Fourier series coefficients as correlations. Animate the complex sum, reconstruct a periodic sequence, and see orthogonality in action.">
+  <title>Fourier Series Studio</title>
+  <link rel="stylesheet" href="studios/fourier-series/styles.css">
+  <script type="module" src="studios/fourier-series/app.mjs"></script>
+</head>
+<body>
+<nav class="course-nav" aria-label="Course tools"><a href="index.html">Signals &amp; Systems tools</a></nav>
+  <header class="masthead">
+    <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 18h5l4-11 7 22 5-16 3 5h6"/></svg><div><span class="eyebrow">SIGNALS &amp; SYSTEMS</span><div class="brand-name">Fourier Series Studio</div></div></div>
+    <div class="header-actions"><span class="mode-badge">Discrete time</span><button id="share" class="share-button" type="button">Copy setup link</button></div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow blue">FROM A SIGNAL TO ITS FOURIER COEFFICIENTS</p><h1 id="page-title">Select a frequency.<br><span>Measure the match.</span></h1><p>Each Fourier coefficient is a correlation with a complex exponential, averaged over one period.</p></div>
+      <div class="formula-panel">
+        <div class="formula-title">Analysis: correlate with the conjugate basis</div>
+        <math display="block" aria-label="a k equals one over N zero times the sum from n equals zero to N zero minus one of x n times e to the minus j k omega zero n"><msub><mi>a</mi><mi>k</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>N</mi><mn>0</mn></msub></mfrac><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>N</mi><mn>0</mn></msub><mo>−</mo><mn>1</mn></mrow></munderover><mrow><mi>x</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo></mrow><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><mi>k</mi><msub><mi>ω</mi><mn>0</mn></msub><mi>n</mi></mrow></msup></math>
+        <div class="formula-note">ω₀ = 2π/N₀ &nbsp; · &nbsp; k = 0, …, N₀ − 1</div>
+      </div>
+    </section>
+
+    <section id="signal-controls" class="signal-controls" aria-label="Signal setup">
+      <label class="field preset-field"><span>Periodic signal</span><select id="preset"><option value="mixture">Harmonic mixture</option><option value="cosine">Single cosine</option><option value="sine">Single sine</option><option value="square">Square wave</option><option value="pulse">Short rectangular pulse</option><option value="impulse">One impulse per period</option><option value="constant">Constant</option><option value="alternating">Alternating samples</option><option value="noise">Periodic noise</option><option value="prbs15">PRBS · 15 samples</option><option value="prbs31">PRBS · 31 samples</option></select></label>
+      <label class="field"><span>Period N₀</span><select id="period"><option>8</option><option>15</option><option selected>16</option><option>31</option><option>32</option></select></label>
+      <label class="field slider-field"><span>Circular shift <output id="shift-value">0 samples</output></span><input id="shift" aria-label="Circular shift in samples" type="range" min="0" max="15" value="0" step="1"></label>
+      <div id="tone-controls" class="tone-controls" hidden><label class="field"><span>Signal harmonic q</span><input id="tone-q" type="number" min="0" max="15" value="1"></label><label class="field slider-field"><span>Phase φ <output id="phase-value">0°</output></span><input id="phase" aria-label="Signal phase in degrees" type="range" min="-180" max="180" step="5" value="0"></label></div>
+      <button id="new-noise" class="secondary-button" type="button" hidden>New noise record</button>
+      <button id="reset-setup" class="text-button" type="button">Reset setup</button>
+    </section>
+    <div class="signal-definition" id="signal-definition"></div>
+    <p id="signal-experiment-note" class="signal-experiment-note" hidden></p>
+
+    <div class="tabs" role="tablist" aria-label="Fourier series views">
+      <button id="tab-correlation" role="tab" aria-controls="correlation" aria-selected="true" class="active" type="button">Correlation<span>Measure a coefficient</span></button>
+      <button id="tab-reconstruction" role="tab" aria-controls="reconstruction" aria-selected="false" tabindex="-1" type="button">Reconstruction<span>Add the harmonics</span></button>
+      <button id="tab-orthogonality" role="tab" aria-controls="orthogonality" aria-selected="false" tabindex="-1" type="button">Orthogonality<span>See why it works</span></button>
+    </div>
+
+    <aside id="orthogonality-notice" class="independence-notice" hidden aria-label="Orthogonality is independent of the input signal">
+      <div><strong>Independent of the input signal</strong><p>This experiment uses only the number of samples N₀ and the harmonic indices m and k. The selected input x[n] is not used.</p></div>
+      <label class="field"><span>Number of samples N₀</span><select id="basis-period"><option>8</option><option>15</option><option selected>16</option><option>31</option><option>32</option></select></label>
+    </aside>
+
+    <section id="reference-controls" class="harmonic-controls" aria-label="Reference harmonic">
+      <div class="harmonic-caption"><label for="harmonic">Reference harmonic <b>k = <output id="k-value">1</output></b></label><span id="k-note"></span></div>
+      <div class="harmonic-slider"><button id="previous-k" class="small-button" type="button" aria-label="Previous reference harmonic">Previous</button><input id="harmonic" type="range" min="0" max="15" step="1" value="1"><button id="next-k" class="small-button" type="button" aria-label="Next reference harmonic">Next</button></div>
+      <label id="m-field" class="field orthogonal-field" hidden><span>Compared harmonic m</span><input id="other-harmonic" type="number" min="0" max="15" value="2"></label>
+    </section>
+
+    <section id="correlation" role="tabpanel" aria-labelledby="tab-correlation">
+      <div class="correlation-grid">
+        <div class="chart-stack">
+          <div class="plot-pair">
+            <article class="plot-panel"><div class="plot-heading"><h2>One period of <i>x[n]</i></h2><span class="legend blue-text"><i class="dot blue-dot"></i>Input samples</span></div><div id="input-chart" class="chart"></div></article>
+            <article class="plot-panel"><div class="plot-heading"><h2>Conjugate basis <i>e<sup>−jkω₀n</sup></i></h2></div><div class="legend-row"><span class="legend"><i class="dot purple-dot"></i>cos(kω₀n)</span><span class="legend"><i class="dot teal-dot"></i>−sin(kω₀n)</span></div><div id="basis-chart" class="chart"></div></article>
+          </div>
+          <article class="plot-panel product-panel"><div class="plot-heading"><h2>Multiply sample by sample</h2><span id="product-count" class="count-label">16 of 16 included</span></div><div class="legend-row"><span class="legend"><i class="dot purple-dot"></i>x[n] cos(kω₀n)</span><span class="legend"><i class="dot teal-dot"></i>−x[n] sin(kω₀n)</span><span class="legend faint">Grey stems are not yet included</span></div><div id="product-chart" class="chart"></div><div class="plot-caption">Positive and negative products can reinforce or cancel. Average both parts over N₀ samples.</div></article>
+        </div>
+        <div class="chart-stack">
+          <article class="plot-panel coefficient-panel"><div class="plot-heading"><h2 id="coefficient-heading">The Fourier coefficient <i>a<sub>k</sub></i></h2><span class="orange-label" id="sum-status">Full period</span></div><div class="complex-layout"><div id="complex-chart" class="chart"></div><div class="coefficient-values"><div><span>Real part</span><strong class="purple-text" id="real-value">0.600</strong></div><div><span>Imaginary part</span><strong class="teal-text" id="imag-value">0.000</strong></div><div><span>Magnitude</span><strong id="magnitude-value">0.600</strong></div><div><span>Phase</span><strong id="angle-value">0°</strong></div></div></div><p class="sum-expression" id="sum-expression"></p><p class="plot-caption">Each segment adds one product divided by N₀. The orange vector shows the accumulated sum.</p></article>
+          <article class="plot-panel spectrum-panel"><div class="plot-heading"><h2>Coefficient magnitudes <i>|a<sub>k</sub>|</i></h2><span class="count-label">Click a harmonic</span></div><div id="spectrum-chart" class="chart"></div><div class="plot-caption" id="coefficient-insight"></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="reconstruction" role="tabpanel" aria-labelledby="tab-reconstruction" hidden>
+      <div class="view-intro"><div><h2>Build the signal from its correlations.</h2><p>For a real sequence, combine the conjugate pair k and N₀ − k. Count DC once; an even period also has a single Nyquist term.</p></div><div class="synthesis-formula">x[n] = ∑<sub>k=0</sub><sup>N₀−1</sup> a<sub>k</sub> e<sup>jkω₀n</sup></div></div>
+      <div class="reconstruction-grid"><div class="chart-stack"><article class="plot-panel"><div class="plot-heading"><h2>Original and reconstructed samples</h2><span id="reconstruction-error" class="orange-label"></span></div><div class="legend-row"><span class="legend"><i class="dot blue-dot"></i>Original x[n]</span><span class="legend"><i class="dot orange-dot"></i>Partial reconstruction</span></div><div id="reconstruction-chart" class="chart large-chart"></div></article><article class="plot-panel"><div class="plot-heading"><h2>Most recently added component</h2><span id="component-label" class="count-label"></span></div><div id="component-chart" class="chart"></div></article></div><article class="plot-panel"><div class="plot-heading"><h2>Harmonics in the sum</h2><span id="retained-label" class="count-label"></span></div><p class="plot-caption">Click a row to reconstruct up to that harmonic. The amplitude is 2|aₖ| for a conjugate pair.</p><div class="table-scroll"><table class="harmonic-table"><thead><tr><th>Harmonic</th><th>Amplitude</th><th>Phase</th></tr></thead><tbody id="harmonic-table-body"></tbody></table></div><div class="reconstruction-note" id="reconstruction-note"></div></article></div>
+    </section>
+
+    <section id="orthogonality" role="tabpanel" aria-labelledby="tab-orthogonality" hidden>
+      <div class="orthogonality-toolbar"><div class="orthogonality-view-toggle" role="tablist" aria-label="Orthogonality representation"><button id="orthoview-signal" type="button" role="tab" aria-controls="orthogonal-signal-panel" aria-selected="true" class="active">Signal view</button><button id="orthoview-vectors" type="button" role="tab" aria-controls="orthogonal-vector-panel" aria-selected="false" tabindex="-1">Vector view</button></div><span>Two views of the same inner product</span></div>
+      <div id="orthogonal-signal-panel" role="tabpanel" aria-labelledby="orthoview-signal">
+        <div class="view-intro"><div><h2>Different harmonics average to zero.</h2><p>Compare e<sup>jmω₀n</sup> with e<sup>jkω₀n</sup>. Their product after conjugation is e<sup>j(m−k)ω₀n</sup>.</p></div><div class="orthogonal-result" id="orthogonal-result"></div></div>
+        <div class="orthogonality-grid"><article class="plot-panel"><div class="plot-heading"><h2>Product of the two basis signals</h2></div><div class="legend-row"><span class="legend"><i class="dot purple-dot"></i>Real part</span><span class="legend"><i class="dot teal-dot"></i>Imaginary part</span></div><div id="orthogonal-products" class="chart"></div><div class="plot-heading lower-heading"><h2>Accumulate the normalised products</h2><span id="orthogonal-sum" class="orange-label"></span></div><div id="orthogonal-complex" class="chart orthogonal-complex"></div><p id="orthogonality-insight" class="plot-caption"></p></article><article class="plot-panel"><div class="plot-heading"><h2>Every pair of Fourier basis signals</h2><span class="count-label">Full-period correlations</span></div><div id="orthogonality-matrix" class="chart matrix-chart"></div><p class="matrix-legend"><span><i class="matrix-swatch one"></i>1: same harmonic</span><span><i class="matrix-swatch zero"></i>0: different harmonics</span></p><p class="plot-caption">Click a cell to select m and k. Every diagonal entry is 1; all other entries are 0.</p></article></div>
+      </div>
+      <div id="orthogonal-vector-panel" role="tabpanel" aria-labelledby="orthoview-vectors" hidden>
+        <div class="view-intro"><div><h2>Fourier harmonics form an orthonormal basis.</h2><p>Write one period as a vector in ℂ<sup>N₀</sup>. Divide each harmonic by √N₀ so that every vector has norm 1.</p></div></div>
+        <div class="vector-view-grid">
+          <article class="plot-panel vector-entries-panel">
+            <div class="plot-heading"><h2>Two normalised harmonic vectors</h2><span id="vector-dimension" class="count-label"></span></div>
+            <div class="vector-definition"><math display="block" aria-label="The n-th component of v r equals e to the j r omega zero n divided by the square root of N zero"><msub><mi mathvariant="bold">v</mi><mi>r</mi></msub><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>=</mo><mfrac><msup><mi>e</mi><mrow><mi>j</mi><mi>r</mi><msub><mi>ω</mi><mn>0</mn></msub><mi>n</mi></mrow></msup><msqrt><msub><mi>N</mi><mn>0</mn></msub></msqrt></mfrac><mo>,</mo><mspace width=".4em"/><mi>r</mi><mo>∈</mo><mo stretchy="false">{</mo><mi>m</mi><mo>,</mo><mi>k</mi><mo stretchy="false">}</mo></math></div>
+            <div class="vector-column-headings"><div id="vector-m-heading" class="purple-text"></div><div id="vector-k-heading" class="teal-text"></div></div>
+            <div id="vector-entries-scroll" class="vector-entries-scroll" tabindex="0" role="region" aria-label="Components of both normalised harmonic vectors"><div class="vector-columns"><ol id="vector-m-entries" class="complex-vector purple-vector" aria-label="First harmonic vector"></ol><ol id="vector-k-entries" class="complex-vector teal-vector" aria-label="Second harmonic vector"></ol></div></div>
+            <div class="vector-norms"><div id="vector-m-norm"></div><div id="vector-k-norm"></div></div>
+            <p class="plot-caption">The entries include the 1/√N₀ factor. Coloured rows are included in the current sum. Values are displayed to three decimal places.</p>
+          </article>
+          <div class="chart-stack">
+            <article class="plot-panel hermitian-panel">
+              <div class="plot-heading"><h2>The complex dot product</h2><span class="count-label">Hermitian inner product</span></div>
+              <div class="hermitian-definition"><math display="block" aria-label="The inner product of u and v is the sum of u n times the complex conjugate of v n"><mo stretchy="false">⟨</mo><mi mathvariant="bold">u</mi><mo>,</mo><mi mathvariant="bold">v</mi><mo stretchy="false">⟩</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>N</mi><mn>0</mn></msub><mo>−</mo><mn>1</mn></mrow></munderover><mi>u</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mover accent="true"><mrow><mi>v</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo></mrow><mo>¯</mo></mover></math></div>
+              <p class="plot-caption">Conjugate the second vector, multiply corresponding entries, then add. The bar denotes complex conjugation.</p>
+              <div id="vector-full-result" class="vector-full-result" aria-live="polite"></div>
+              <div id="vector-result-explanation" class="vector-result-explanation"></div>
+              <div class="orthonormal-identity"><span>For every pair in the Fourier basis:</span><math display="block" aria-label="The inner product of v m and v k is one when m equals k and zero otherwise"><mo stretchy="false">⟨</mo><msub><mi mathvariant="bold">v</mi><mi>m</mi></msub><mo>,</mo><msub><mi mathvariant="bold">v</mi><mi>k</mi></msub><mo stretchy="false">⟩</mo><mo>=</mo><mo>{</mo><mtable columnalign="left left"><mtr><mtd><mn>1</mn></mtd><mtd><mtext>if m = k</mtext></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mtext>if m ≠ k</mtext></mtd></mtr></mtable></math></div>
+            </article>
+            <article class="plot-panel vector-products-panel"><div class="plot-heading"><h2>Multiply the components and sum</h2><span id="vector-product-progress" class="orange-label"></span></div><div id="vector-current-sum" class="vector-current-sum"></div><div class="vector-products-scroll" tabindex="0" role="region" aria-label="Products of corresponding vector components"><table class="vector-products-table"><thead><tr><th>n</th><th>v<sub>m</sub>[n] · v<sub>k</sub>[n]*</th></tr></thead><tbody id="vector-products-body"></tbody></table></div><p class="plot-caption">The full sum is 0 or 1. A partial sum can have both real and imaginary parts.</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <details class="teaching-notes"><summary>How to read the experiment</summary><div><p><b>Correlation:</b> the inner product is ⟨x, bₖ⟩ = (1/N₀)∑x[n]bₖ[n]*, where bₖ[n] = e<sup>jkω₀n</sup>. Complex conjugation changes +j to −j. The real and imaginary parts measure the matches with cosine and negative sine.</p><p><b>During the animation:</b> cₖ(M) = (1/N₀)∑<sub>n=0</sub><sup>M−1</sup>x[n]e<sup>−jkω₀n</sup>. The denominator stays N₀ throughout. Only at M = N₀ is cₖ(M) the Fourier coefficient aₖ.</p><p><b>Reconstruction:</b> a cosine of amplitude A at a non-DC, non-Nyquist harmonic has two coefficients of magnitude A/2. A sine gives a negative imaginary coefficient at its positive harmonic. The coefficient phase is undefined when its magnitude is zero.</p><p><b>Orthogonality:</b> (1/N₀)∑e<sup>j(m−k)ω₀n</sup> equals 1 when m ≡ k modulo N₀ and 0 otherwise. The vector view uses vᵣ[n] = e<sup>jrω₀n</sup>/√N₀ and ⟨u, v⟩ = ∑u[n]v[n]*, with conjugation on the second argument, matching this studio’s correlation convention. Each vᵣ has norm 1. All harmonic indices run from 0 to N₀ − 1.</p></div></details>
+    <footer class="page-footer"><span>Prompts: Joaquin Carrasco · Code: ChatGPT</span><span>Periodic sequences · One complete period · Complex correlations</span></footer>
+  </main>
+
+  <section class="transport" aria-label="Animation controls"><div class="transport-inner"><div class="play-controls"><button id="play" class="primary-button" type="button">Animate correlation</button><button id="step" class="secondary-button" type="button">Next sample</button><button id="restart" class="text-button" type="button">Reset sum</button><button id="finish" class="text-button" type="button">Show result</button></div><label class="progress-control"><span id="progress-label">Samples included <b>16 / 16</b></span><input id="progress" type="range" min="0" max="16" value="16" step="1"></label><label class="speed-control"><span>Speed</span><select id="speed"><option value="900">Slow</option><option value="400" selected>Normal</option><option value="150">Fast</option></select></label></div></section>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

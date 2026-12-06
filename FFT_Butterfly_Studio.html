@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#122d49">
+  <meta name="description" content="See how a radix-2 FFT computes its butterflies. Explore bit reversal, twiddle factors, complex multiplication, addition and subtraction, and verify the result against the direct DFT.">
+  <title>FFT Butterfly Studio</title>
+  <link rel="stylesheet" href="studios/fft-butterfly/styles.css"><script type="module" src="studios/fft-butterfly/app.mjs"></script>
+</head>
+<body>
+<nav class="course-nav" aria-label="Course tools"><a href="index.html">Signals &amp; Systems tools</a></nav>
+  <header class="masthead"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 8h6l16 20h6M4 28h6L26 8h6M4 8h6l16 0h6M4 28h6l16 0h6"/></svg><div><span class="eyebrow">SIGNALS &amp; SYSTEMS</span><div class="brand-title">FFT Butterfly Studio</div></div></div><div class="header-actions"><span class="badge">Radix-2 · Decimation in time</span><button id="copy-link" type="button" class="header-button">Copy setup link</button></div></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow blue">FROM THE DFT TO ITS FAST ALGORITHM</p><h1>A small calculation.<br><span>A faster transform.</span></h1><p>Select a butterfly. Rotate its second input, then add and subtract to obtain two new values.</p></div><div class="definition"><span>Same DFT, fewer repeated calculations</span><math display="block" aria-label="X k equals the sum from n equals zero to N minus one of x n e to the minus j two pi k n over N"><mi>X</mi><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><mrow><mi>x</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo></mrow><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><mn>2</mn><mi>π</mi><mi>k</mi><mi>n</mi><mo>/</mo><mi>N</mi></mrow></msup></math><small>Forward transform: negative exponent, with no 1/N factor.</small></div></section>
+    <section class="setup" aria-label="FFT input setup">
+      <label class="field"><span>Input record</span><select id="preset"><option value="ramp">Ramp · 0, 1, 2, …</option><option value="notes">Lecture notes · N=4</option><option value="impulse">Unit impulse</option><option value="constant">Constant</option><option value="cosine">Single cosine</option><option value="sine">Single sine</option><option value="exponential">Complex exponential</option><option value="mixture">Two harmonics</option><option value="random">Random integers</option><option value="custom">Custom samples</option></select></label>
+      <label class="field short-field"><span>FFT length N</span><select id="length"><option>4</option><option selected>8</option><option>16</option></select></label>
+      <label id="tone-field" class="field short-field" hidden><span>Harmonic q</span><input id="tone" type="number" min="0" max="7" value="1"></label>
+      <button id="new-random" type="button" class="secondary-button" hidden>New random input</button>
+      <div class="setup-stat"><strong id="stage-count">3 stages</strong><span id="butterfly-count">12 butterflies</span></div>
+      <button id="reset-input" type="button" class="text-button">Reset input</button>
+    </section>
+    <div class="input-summary"><span class="math-label">x[n] =</span><span id="input-record"></span><button id="toggle-editor" type="button" class="text-button" aria-expanded="false" aria-controls="input-editor">Edit samples</button></div>
+    <p id="notes-example-note" class="notes-example-note" hidden>Lecture notes, Example 13.3.3: the even-indexed samples [2, 3] give E = [5, −1], and the odd-indexed samples [1, −4] give O = [−3, 5]. The final DFT is [2, −1 − 5j, 8, −1 + 5j].</p>
+    <section id="input-editor" class="input-editor" hidden aria-label="Edit real and imaginary input samples"><p>Enter samples in their original order. Editing a sample restarts the FFT walkthrough.</p><div id="sample-fields" class="sample-fields"></div></section>
+
+    <section class="selection-controls" aria-label="Select a butterfly"><label class="field"><span>FFT stage</span><select id="stage"></select></label><label class="field butterfly-select"><span>Butterfly in this stage</span><select id="butterfly"></select></label><div class="selection-explanation" id="stage-explanation"></div></section>
+
+    <div class="workspace-grid">
+      <section class="panel network-panel" aria-labelledby="network-heading"><div class="panel-heading"><div><p class="eyebrow blue">THE FFT NETWORK</p><h2 id="network-heading">Eight samples, three stages</h2></div><span id="network-progress" class="small-tag">0 of 12 computed</span></div><div class="network-legend"><span><i class="legend-line completed-line"></i>Computed</span><span><i class="legend-line selected-line"></i>Selected butterfly</span><span><i class="legend-line pending-line"></i>Waiting</span></div><div class="network-scroll" tabindex="0" role="region" aria-label="Interactive FFT butterfly network"><div id="network"></div></div><p class="caption">Inputs are in bit-reversed order; final outputs are in ordinary frequency-bin order. Select a butterfly using the diagram or the controls above. Displayed values are rounded.</p><p class="unity-note">Every butterfly has a twiddle factor. Unity factors W<sub>N</sub><sup>0</sup> = 1 are shown explicitly.</p></section>
+      <aside class="inspector" aria-labelledby="inspector-heading">
+        <section class="panel calculation-panel"><div class="panel-heading"><div><p class="eyebrow orange">INSIDE THE SELECTED BUTTERFLY</p><h2 id="inspector-heading">Stage 1 · Butterfly 1</h2></div></div><p id="pair-label" class="caption"></p><div id="butterfly-diagram" class="butterfly-diagram"></div>
+          <div class="phase-controls" role="group" aria-label="Calculation within the butterfly"><button id="phase-0" type="button">Inputs</button><button id="phase-1" type="button">Multiply</button><button id="phase-2" type="button">Add</button><button id="phase-3" type="button">Subtract</button></div>
+          <div class="input-values"><div><span class="operand-a">a</span><strong id="value-a"></strong></div><div><span class="operand-b">b</span><strong id="value-b"></strong></div></div>
+          <div class="calculation-row" id="multiply-row"><div><span class="operation-symbol">t = Wb</span><span class="operation-note" id="multiply-substitution"></span></div><strong id="value-t"></strong></div>
+          <div class="calculation-row" id="add-row"><div><span class="operation-symbol">upper = a + t</span><span class="operation-note" id="add-substitution"></span></div><strong id="value-upper"></strong></div>
+          <div class="calculation-row" id="subtract-row"><div><span class="operation-symbol">lower = a − t</span><span class="operation-note" id="subtract-substitution"></span></div><strong id="value-lower"></strong></div>
+          <p id="phase-message" class="phase-message"></p>
+        </section>
+        <section class="panel twiddle-panel"><div class="panel-heading"><h2>The twiddle factor</h2><span class="small-tag" id="twiddle-kind"></span></div><div class="twiddle-layout"><div id="twiddle-chart" class="twiddle-chart"></div><div class="twiddle-values"><div id="twiddle-formula" class="twiddle-formula"></div><strong id="twiddle-value"></strong><p id="twiddle-explanation"></p></div></div></section>
+      </aside>
+    </div>
+
+    <section class="panel results-panel" aria-labelledby="results-heading"><div class="panel-heading"><div><p class="eyebrow blue">THE SAME ANSWER AS THE DFT</p><h2 id="results-heading">Verify the frequency-domain output</h2></div><span id="verification-status" class="small-tag"></span></div><p class="caption">The direct DFT column is a reference. The FFT column fills as the final-stage butterflies are computed.</p><div class="table-scroll"><table class="results-table"><thead><tr><th>Bin k</th><th>FFT output X[k]</th><th>Direct DFT</th><th>Magnitude |X[k]|</th><th>Difference</th></tr></thead><tbody id="result-rows"></tbody></table></div></section>
+
+    <details class="explanation"><summary>Why are the inputs reordered?</summary><p>This iterative decimation-in-time FFT starts with the input indices in bit-reversed order. Reverse the binary digits of each index, using log₂N digits. This arranges the smaller transforms so that each stage can combine neighbouring groups. The final FFT outputs appear in the usual order k = 0, …, N − 1.</p><div id="bit-order" class="bit-order"></div></details>
+    <details class="explanation"><summary>What makes this faster?</summary><p>A direct DFT evaluates N² terms. A radix-2 FFT has log₂N stages, with N/2 butterflies per stage. Each butterfly shares one twiddle product between its sum and difference. Twiddle factors equal to 1 or ±j also allow simple arithmetic.</p><p id="work-comparison"></p><p>Each twiddle label marks a multiplication slot, including unity factors; these are not all expensive general complex multiplications.</p></details>
+    <footer class="page-footer"><span>Prompts: Joaquin Carrasco · Code: ChatGPT</span><span>Radix-2 FFT · Complex arithmetic · Exact DFT convention</span></footer>
+  </main>
+
+  <section class="transport" aria-label="FFT animation controls"><div class="transport-inner"><div class="transport-buttons"><button id="play" type="button" class="primary-button">Animate FFT</button><button id="next-calculation" type="button" class="secondary-button">Next calculation</button><button id="previous-butterfly" type="button" class="text-button">Previous butterfly</button><button id="next-butterfly" type="button" class="text-button">Next butterfly</button><button id="show-all" type="button" class="text-button">Show full FFT</button></div><label class="progress-control"><span id="progress-label">Calculation 1 / 48</span><input id="progress" type="range" min="0" max="47" step="1" value="0"></label><label class="speed-control"><span>Speed</span><select id="speed"><option value="1000">Slow</option><option value="550" selected>Normal</option><option value="180">Fast</option></select></label></div></section>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

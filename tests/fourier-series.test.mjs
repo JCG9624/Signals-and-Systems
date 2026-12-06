@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { signalSamples, prbsSequence, gaussianRecord, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, TAU } from '../studios/fourier-series/math.mjs';
+const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-10, `${msg}: ${a} vs ${b}`);
+for (const N of [8, 15, 16, 31, 32]) {
+  const presets = ['mixture', 'cosine', 'sine', 'square', 'pulse', 'impulse', 'constant', 'alternating', 'noise'];
+  if (N === 15) presets.push('prbs15');
+  if (N === 31) presets.push('prbs31');
+  for (const preset of presets) {
+    const x = signalSamples(N, preset), a = dftCoefficients(x), y = reconstruct(a, Math.floor(N / 2));
+    x.forEach((v, n) => near(y[n], v, `${preset}, N=${N}, inverse at n=${n}`));
+    near(x.reduce((s, v) => s + v * v / N, 0), a.reduce((s, v) => s + v.re ** 2 + v.im ** 2, 0), 'Parseval normalisation');
+    for (let k = 0; k < N; k++) {
+      const p = correlationSteps(x, k).path[N];
+      near(p.re, a[k].re, 'Real correlation'); near(p.im, a[k].im, 'Imaginary correlation');
+      near(a[k].re, a[(N - k) % N].re, 'Real conjugate symmetry');
+      near(a[k].im, -a[(N - k) % N].im, 'Imaginary conjugate symmetry');
+    }
+  }
+  const sine = dftCoefficients(signalSamples(N, 'sine'));
+  near(sine[1].im, -0.5, 'Positive sine frequency uses a negative imaginary coefficient');
+  near(sine[N - 1].im, 0.5, 'Negative sine frequency uses a positive imaginary coefficient');
+  if (N % 2 === 0) {
+    const alternating = dftCoefficients(signalSamples(N, 'alternating'));
+    near(alternating[N / 2].re, 1, 'Nyquist coefficient occurs once');
+  }
+  const shifted = dftCoefficients(signalSamples(N, 'cosine', 3));
+  near(shifted[1].re, 0.5 * Math.cos(TAU * 3 / N), 'Circular shift real phase');
+  near(shifted[1].im, -0.5 * Math.sin(TAU * 3 / N), 'Circular shift imaginary phase');
+  for (let m = 0; m < N; m++) for (let k = 0; k < N; k++) {
+    const z = orthogonalitySteps(N, m, k).path[N];
+    near(z.re, m === k ? 1 : 0, 'Basis orthogonality real'); near(z.im, 0, 'Basis orthogonality imaginary');
+    const vm = harmonicVector(N, m), vk = harmonicVector(N, k);
+    near(vm.reduce((s, a) => s + a.re ** 2 + a.im ** 2, 0), 1, 'Normalised harmonic has unit squared norm');
+    const dot = hermitianSteps(vm, vk), signal = orthogonalitySteps(N, m, k);
+    dot.path.forEach((a, n) => {
+      near(a.re, signal.path[n].re, 'Vector and signal views agree at every partial sum: real');
+      near(a.im, signal.path[n].im, 'Vector and signal views agree at every partial sum: imaginary');
+    });
+    near(dot.path[N].re, m === k ? 1 : 0, 'Hermitian dot product gives orthonormality');
+    near(dot.path[N].im, 0, 'Complete Hermitian product is real');
+  }
+}
+const conjugationCheck = hermitianSteps([{re:1,im:1}], [{re:2,im:3}]).path[1];
+near(conjugationCheck.re, 5, 'Hermitian product conjugates the second operand: real');
+near(conjugationCheck.im, -1, 'Hermitian product conjugates the second operand: imaginary');
+assert.throws(() => hermitianSteps([{re:1,im:0}], []), /same dimension/);
+for (const order of [4, 5]) {
+  const sequence = prbsSequence(order), N = 2 ** order - 1;
+  assert.equal(sequence.length, N);
+  assert.ok(sequence.every(v => v === 1 || v === -1));
+  assert.equal(Math.abs(sequence.reduce((s, v) => s + v, 0)), 1, 'PRBS has a one-sample binary imbalance');
+  for (let lag = 0; lag < N; lag++) {
+    const R = sequence.reduce((s, v, n) => s + v * sequence[(n + lag) % N] / N, 0);
+    near(R, lag === 0 ? 1 : -1 / N, 'PRBS two-level circular autocorrelation');
+    if (lag) assert.ok(sequence.some((v, n) => v !== sequence[(n + lag) % N]), 'No shorter PRBS period');
+  }
+  const a = dftCoefficients(sequence);
+  near(Math.hypot(a[0].re, a[0].im), 1 / N, 'PRBS DC magnitude');
+  a.slice(1).forEach(v => near(Math.hypot(v.re, v.im), Math.sqrt(N + 1) / N, 'PRBS flat non-DC spectrum'));
+  const shifted = signalSamples(N, `prbs${N}`, 3);
+  shifted.forEach((v, n) => assert.equal(v, sequence[(n - 3 + N) % N], 'Circular shift of PRBS'));
+}
+for (const N of [8, 15, 16, 31, 32]) {
+  const first = gaussianRecord(N, 1234), second = gaussianRecord(N, 5678);
+  assert.deepEqual(first, gaussianRecord(N, 1234), 'The same seed reproduces the same noise record');
+  assert.notDeepEqual(first, second, 'A new seed creates a new record');
+  assert.equal(first.length, N);
+  assert.ok(first.every(Number.isFinite));
+  const shifted = signalSamples(N, 'noise', 2, 1, 0, 1234);
+  shifted.forEach((v, n) => assert.equal(v, first[(n - 2 + N) % N], 'Noise shifts preserve the stored record'));
+}
+assert.throws(() => signalSamples(16, 'prbs15'), /full period/);
+console.log('Mathematics checks passed: odd/even Fourier reconstruction and orthogonality; PRBS periods 15/31, binary balance, circular autocorrelation and flat non-DC spectra; reproducible Gaussian records and circular shifts.');

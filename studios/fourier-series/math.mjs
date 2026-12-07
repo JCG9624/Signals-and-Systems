@@ -1,16 +1,11 @@
 export const TAU = 2 * Math.PI;
 
-export function alternateSampleSigns(samples) {
-  return samples.map((value, n) => n % 2 === 0 ? value : -value);
-}
-
 const lectureBlock = [2, 1, 3, -4];
 const lectureRecord = signs => Object.freeze(signs.flatMap(sign => lectureBlock.map(value => sign * value)));
 export const lectureSignals = Object.freeze({
   notes: lectureRecord([1]),
   'notes-repeat2': lectureRecord([1, 1]),
-  'notes-repeat4': lectureRecord([1, 1, 1, 1]),
-  'notes-alternating': Object.freeze(alternateSampleSigns(lectureRecord([1, 1])))
+  'notes-repeat4': lectureRecord([1, 1, 1, 1])
 });
 
 export function prbsSequence(order) {

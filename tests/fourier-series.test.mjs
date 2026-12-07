@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { alternateSampleSigns, lectureSignals, signalSamples, prbsSequence, gaussianRecord, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, TAU } from '../studios/fourier-series/math.mjs';
+import { lectureSignals, signalSamples, prbsSequence, gaussianRecord, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, TAU } from '../studios/fourier-series/math.mjs';
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-10, `${msg}: ${a} vs ${b}`);
 for (const N of [4, 8, 15, 16, 31, 32]) {
   const presets = ['mixture', 'cosine', 'sine', 'square', 'pulse', 'impulse', 'constant', 'alternating', 'noise'];
@@ -17,16 +17,6 @@ for (const N of [4, 8, 15, 16, 31, 32]) {
       near(p.re, a[k].re, 'Real correlation'); near(p.im, a[k].im, 'Imaginary correlation');
       near(a[k].re, a[(N - k) % N].re, 'Real conjugate symmetry');
       near(a[k].im, -a[(N - k) % N].im, 'Imaginary conjugate symmetry');
-    }
-    if (N % 2 === 0) {
-      const modulated = alternateSampleSigns(x), shifted = dftCoefficients(modulated);
-      assert.deepEqual(alternateSampleSigns(modulated), x, 'Applying the alternating signs twice restores the input');
-      shifted.forEach((value, k) => {
-        const original = a[(k + N / 2) % N];
-        near(value.re, original.re, `Half-record spectral shift, ${preset}, N=${N}, k=${k}: real`);
-        near(value.im, original.im, `Half-record spectral shift, ${preset}, N=${N}, k=${k}: imaginary`);
-      });
-      reconstruct(shifted, N / 2).forEach((value, n) => near(value, modulated[n], 'Reconstruct the modulated signal'));
     }
   }
   const sine = dftCoefficients(signalSamples(N, 'sine'));
@@ -63,23 +53,7 @@ notesCoefficients.forEach((a, k) => {
 });
 assert.deepEqual(signalSamples(4, 'notes', 1), [-4, 2, 1, 3], 'The lecture-notes record supports circular shifts');
 assert.throws(() => signalSamples(8, 'notes'), /full period/);
-assert.deepEqual(Object.keys(lectureSignals), ['notes', 'notes-repeat2', 'notes-repeat4', 'notes-alternating'], 'Exactly four fixed lecture-notes examples');
-const alternatingNotes = signalSamples(8, 'notes-alternating');
-assert.deepEqual(alternatingNotes, [2, -1, 3, 4, 2, -1, 3, 4], 'MATLAB samples 2, 4, 6, 8 change sign');
-const repeatedCoefficients = dftCoefficients(signalSamples(8, 'notes-repeat2'));
-dftCoefficients(alternatingNotes).forEach((value, k) => {
-  near(value.re, repeatedCoefficients[(k + 4) % 8].re, 'The fourth example shifts the real coefficients by four bins');
-  near(value.im, repeatedCoefficients[(k + 4) % 8].im, 'The fourth example shifts the imaginary coefficients by four bins');
-});
-dftCoefficients(alternatingNotes).forEach((value, k) => {
-  if (k % 2 === 1) near(Math.hypot(value.re, value.im), 0, 'An even-length repeated block retains even harmonics after modulation');
-});
-const oddLengthBlock = [1, 2, 4];
-const modulatedOddRepetitions = alternateSampleSigns([...oddLengthBlock, ...oddLengthBlock]);
-dftCoefficients(modulatedOddRepetitions).forEach((value, k) => {
-  if (k % 2 === 0) near(Math.hypot(value.re, value.im), 0, 'An odd-length repeated block moves even harmonics to odd indices');
-  else assert.ok(Math.hypot(value.re, value.im) > 0.1);
-});
+assert.deepEqual(Object.keys(lectureSignals), ['notes', 'notes-repeat2', 'notes-repeat4'], 'Exactly three lecture-notes examples');
 for (const repetitions of [2, 4]) {
   const N = 4 * repetitions, preset = `notes-repeat${repetitions}`;
   assert.deepEqual(signalSamples(N, preset), Array.from({ length: repetitions }, () => notes).flat(), 'Whole-record repetition preserves every sample');
@@ -139,6 +113,6 @@ assert.ok(styleVersion, 'The HTML must request a versioned stylesheet');
 assert.equal(appVersion[1], assetHash(appSource), 'The application URL changes with its contents');
 assert.equal(mathVersion[1], assetHash(mathSource), 'The mathematics URL changes with its contents');
 assert.equal(styleVersion[1], assetHash(styleSource), 'The stylesheet URL changes with its contents');
-console.log('Mathematics checks passed: lecture-note repetitions and zero bins; fixed alternate-sample signs and the four-bin spectral shift; odd/even reconstruction and orthogonality; PRBS spectra; reproducible Gaussian records and circular shifts.');
+console.log('Mathematics checks passed: lecture-note repetitions and zero bins; odd/even reconstruction and orthogonality; PRBS spectra; reproducible Gaussian records and circular shifts.');
 
 

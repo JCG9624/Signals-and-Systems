@@ -54,9 +54,9 @@
 @media(max-width:850px){.vector-view-grid{grid-template-columns:1fr}.complex-vector li{font-size:15px}.vector-entries-scroll{max-height:350px}.vector-columns,.vector-column-headings,.vector-norms{gap:32px}.orthogonality-toolbar>span{font-size:12px}.independence-notice{gap:18px;padding:16px 18px}.independence-notice p{font-size:13px}.independence-notice .field{min-width:150px}.vector-products-scroll{max-height:210px}}
 @media(max-width:580px){.independence-notice{align-items:stretch;gap:13px;flex-direction:column;padding:15px;margin-top:18px}.independence-notice strong{font-size:16px}.independence-notice .field{flex-direction:row;justify-content:space-between;align-items:center;min-width:0}.independence-notice select{min-width:80px;width:80px}.orthogonality-toolbar{align-items:start;gap:12px;flex-direction:column;margin-bottom:20px}.orthogonality-view-toggle button{padding:9px 17px;font-size:13px}.orthogonality-toolbar>span{font-size:12px}.vector-definition{font-size:21px}.vector-columns,.vector-column-headings,.vector-norms{gap:14px}.complex-vector{padding-left:5px;padding-right:5px}.complex-vector li{font-size:11px;height:28px}.vector-columns{padding-left:21px}.complex-vector .component-index{left:-31px;font-size:10px}.vector-entries-scroll{padding-right:2px}.vector-column-headings{font-size:19px}.vector-norms{font-size:18px}.hermitian-definition{font-size:21px}.vector-full-result{font-size:31px}.vector-current-sum{padding:10px;gap:8px}.vector-current-sum strong{font-size:13px}.vector-current-sum>span{font-size:12px}.vector-view-grid{gap:14px}}
 
-.signal-experiment-note{font-size:14px;line-height:1.65;color:#526c85;margin:0 0 14px;max-width:1100px}
+
 #new-noise{align-self:flex-end;min-height:40px;padding:10px 14px;font-size:14px}
 .field select:disabled{color:#53677e;background-color:#eef3f8;cursor:default}
-@media(max-width:580px){.signal-experiment-note{font-size:13px}#new-noise{font-size:13px;padding:10px 12px}}
+@media(max-width:580px){#new-noise{font-size:13px;padding:10px 12px}}
 
 .course-nav{padding:10px clamp(16px,3vw,38px);background:#eaf0f5;border-bottom:1px solid #d6e3ef;font:14px/1.5 system-ui,sans-serif}.course-nav a{color:#34566f;text-decoration:none}.course-nav a:hover{text-decoration:underline}.course-nav a:focus-visible{outline:3px solid #78a5cc;outline-offset:3px}

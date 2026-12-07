@@ -1,4 +1,4 @@
-import { TAU, lectureSignals, signalSamples, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, signedIndex } from './math.mjs?v=de8edba8ec2f';
+import { TAU, lectureSignals, signalSamples, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, signedIndex } from './math.mjs?v=4ceeb9e15a38';
 
 const $ = id => document.getElementById(id);
 const C = { blue: '#2462b4', purple: '#7a43b2', teal: '#087f83', orange: '#dc661c', grey: '#d7dfe9', navy: '#122d49' };
@@ -8,8 +8,7 @@ const params = new URLSearchParams(location.search);
 const bounded = (v, lo, hi, fallback) => Number.isFinite(Number(v)) && v !== null ? Math.max(lo, Math.min(hi, Math.round(Number(v)))) : fallback;
 const randomSeed = () => window.crypto?.getRandomValues ? window.crypto.getRandomValues(new Uint32Array(1))[0] : Math.floor(Math.random() * 4294967296);
 const requestedPreset = params.get('preset');
-const legacySignExample = requestedPreset === 'notes-opposite' || (requestedPreset === 'notes-repeat2' && params.get('modulate') === '1');
-const initialPreset = legacySignExample ? 'notes-alternating' : validPresets.includes(requestedPreset) ? requestedPreset : 'mixture';
+const initialPreset = validPresets.includes(requestedPreset) ? requestedPreset : 'mixture';
 const requestedN = validPeriods.includes(Number(params.get('N'))) ? Number(params.get('N')) : 16;
 const initialN = lectureSignals[initialPreset]?.length ?? (initialPreset === 'prbs15' ? 15 : initialPreset === 'prbs31' ? 31 : requestedN);
 const initialBasisN = validPeriods.includes(Number(params.get('basisN'))) ? Number(params.get('basisN')) : initialN;
@@ -257,7 +256,6 @@ function syncControls() {
     notes: '[x[0], x[1], x[2], x[3]] = [2, 1, 3, −4]',
     'notes-repeat2': 'Analysis block: [2, 1, 3, −4, 2, 1, 3, −4]',
     'notes-repeat4': 'Analysis block: four copies of [2, 1, 3, −4]',
-    'notes-alternating': 'Analysis block: [2, −1, 3, 4, 2, −1, 3, 4]',
     cosine: `x[n] = cos(${state.q}ω₀n ${state.phase < 0 ? '−' : '+'} ${Math.abs(state.phase)}°)`,
     sine: `x[n] = sin(${state.q}ω₀n ${state.phase < 0 ? '−' : '+'} ${Math.abs(state.phase)}°)`,
     square: 'x[n] = 1 for 0 ≤ n < N₀/2; −1 for N₀/2 ≤ n < N₀',
@@ -269,8 +267,6 @@ function syncControls() {
     prbs31: 'x[n] ∈ {−1, +1}: maximal-length PRBS from a 5-stage shift register'
   };
   $('signal-definition').innerHTML = `<span class="math-serif">${defs[state.preset]}</span>${shift}. Repeated with period N₀ = ${state.N}.`;
-  $('signal-experiment-note').hidden = independent || state.preset !== 'notes-alternating';
-  $('signal-experiment-note').textContent = state.preset === 'notes-alternating' ? 'Samples 2, 4, 6 and 8 change sign: u(2:2:8) = -u(2:2:8). This shifts the eight-point spectrum by four bins (π radians/sample).' : '';
   syncTransport();
 }
 

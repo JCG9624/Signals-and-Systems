@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#122d49">
   <meta name="description" content="Explore discrete-time Fourier series coefficients as correlations. Animate the complex sum, reconstruct a periodic sequence, and see orthogonality in action.">
   <title>Fourier Series Studio</title>
-  <link rel="stylesheet" href="studios/fourier-series/styles.css?v=9a5c18256087">
-  <script type="module" src="studios/fourier-series/app.mjs?v=8f88577da3ad"></script>
+  <link rel="stylesheet" href="studios/fourier-series/styles.css?v=e9c3e9d46ed3">
+  <script type="module" src="studios/fourier-series/app.mjs?v=0fb85aee00c5"></script>
 </head>
 <body>
 <nav class="course-nav" aria-label="Course tools"><a href="index.html">Signals &amp; Systems tools</a></nav>
@@ -26,7 +26,7 @@
     </section>
 
     <section id="signal-controls" class="signal-controls" aria-label="Signal setup">
-      <label class="field preset-field"><span>Periodic signal</span><select id="preset"><option value="mixture">Harmonic mixture</option><option value="notes">Lecture notes · N₀=4</option><option value="notes-repeat2">Notes ×2 · N₀=8</option><option value="notes-repeat4">Notes ×4 · N₀=16</option><option value="notes-alternating">Notes ×2, sign changes</option><option value="cosine">Single cosine</option><option value="sine">Single sine</option><option value="square">Square wave</option><option value="pulse">Short rectangular pulse</option><option value="impulse">One impulse per period</option><option value="constant">Constant</option><option value="alternating">Alternating samples</option><option value="noise">Periodic noise</option><option value="prbs15">PRBS · 15 samples</option><option value="prbs31">PRBS · 31 samples</option></select></label>
+      <label class="field preset-field"><span>Periodic signal</span><select id="preset"><option value="mixture">Harmonic mixture</option><option value="notes">Lecture notes · N₀=4</option><option value="notes-repeat2">Notes ×2 · N₀=8</option><option value="notes-repeat4">Notes ×4 · N₀=16</option><option value="cosine">Single cosine</option><option value="sine">Single sine</option><option value="square">Square wave</option><option value="pulse">Short rectangular pulse</option><option value="impulse">One impulse per period</option><option value="constant">Constant</option><option value="alternating">Alternating samples</option><option value="noise">Periodic noise</option><option value="prbs15">PRBS · 15 samples</option><option value="prbs31">PRBS · 31 samples</option></select></label>
       <label class="field"><span>Period N₀</span><select id="period"><option>4</option><option>8</option><option>15</option><option selected>16</option><option>31</option><option>32</option></select></label>
       <label class="field slider-field"><span>Circular shift <output id="shift-value">0 samples</output></span><input id="shift" aria-label="Circular shift in samples" type="range" min="0" max="15" value="0" step="1"></label>
       <div id="tone-controls" class="tone-controls" hidden><label class="field"><span>Signal harmonic q</span><input id="tone-q" type="number" min="0" max="15" value="1"></label><label class="field slider-field"><span>Phase φ <output id="phase-value">0°</output></span><input id="phase" aria-label="Signal phase in degrees" type="range" min="-180" max="180" step="5" value="0"></label></div>
@@ -34,7 +34,6 @@
       <button id="reset-setup" class="text-button" type="button">Reset setup</button>
     </section>
     <div class="signal-definition" id="signal-definition"></div>
-    <p id="signal-experiment-note" class="signal-experiment-note" hidden></p>
 
     <div class="tabs" role="tablist" aria-label="Fourier series views">
       <button id="tab-correlation" role="tab" aria-controls="correlation" aria-selected="true" class="active" type="button">Correlation<span>Measure a coefficient</span></button>

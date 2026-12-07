@@ -1,15 +1,15 @@
-import { TAU, signalSamples, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, signedIndex } from './math.mjs';
+import { TAU, lectureSignals, signalSamples, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, signedIndex } from './math.mjs';
 
 const $ = id => document.getElementById(id);
 const C = { blue: '#2462b4', purple: '#7a43b2', teal: '#087f83', orange: '#dc661c', grey: '#d7dfe9', navy: '#122d49' };
-const validPresets = ['mixture', 'notes', 'cosine', 'sine', 'square', 'pulse', 'impulse', 'constant', 'alternating', 'noise', 'prbs15', 'prbs31'];
+const validPresets = ['mixture', ...Object.keys(lectureSignals), 'cosine', 'sine', 'square', 'pulse', 'impulse', 'constant', 'alternating', 'noise', 'prbs15', 'prbs31'];
 const validPeriods = [4, 8, 15, 16, 31, 32];
 const params = new URLSearchParams(location.search);
 const bounded = (v, lo, hi, fallback) => Number.isFinite(Number(v)) && v !== null ? Math.max(lo, Math.min(hi, Math.round(Number(v)))) : fallback;
 const randomSeed = () => window.crypto?.getRandomValues ? window.crypto.getRandomValues(new Uint32Array(1))[0] : Math.floor(Math.random() * 4294967296);
 const initialPreset = validPresets.includes(params.get('preset')) ? params.get('preset') : 'mixture';
 const requestedN = validPeriods.includes(Number(params.get('N'))) ? Number(params.get('N')) : 16;
-const initialN = initialPreset === 'notes' ? 4 : initialPreset === 'prbs15' ? 15 : initialPreset === 'prbs31' ? 31 : requestedN;
+const initialN = lectureSignals[initialPreset]?.length ?? (initialPreset === 'prbs15' ? 15 : initialPreset === 'prbs31' ? 31 : requestedN);
 const initialBasisN = validPeriods.includes(Number(params.get('basisN'))) ? Number(params.get('basisN')) : initialN;
 const initialTab = ['correlation', 'reconstruction', 'orthogonality'].includes(params.get('view')) ? params.get('view') : 'correlation';
 const initialActiveN = initialTab === 'orthogonality' ? initialBasisN : initialN;
@@ -103,7 +103,10 @@ function spectrumChart() {
   [0, max / 2, max].forEach(v => out += `<text x="${left - 6}" y="${yp(v) + 4}" text-anchor="end">${fmt(v, 1)}</text>`);
   coeffs.forEach((a, k) => {
     const mag = Math.hypot(a.re, a.im), color = k === state.k ? C.orange : '#638cbf';
-    out += `<g><title>${xml(`k = ${k}, a k = ${complexString(a)}, magnitude = ${fmt(mag)}, phase = ${angleOf(a)}`)}</title><rect x="${xp(k) - dx * 0.27}" width="${dx * .54}" y="${yp(mag)}" height="${Math.max(1.5, yp(0) - yp(mag))}" fill="${color}" rx="1.5"/>`;
+    out += `<g><title>${xml(`k = ${k}, a k = ${complexString(a)}, magnitude = ${fmt(mag)}, phase = ${angleOf(a)}`)}</title>`;
+    out += mag < 1e-10
+      ? `<circle cx="${xp(k)}" cy="${yp(0)}" r="2.7" fill="white" stroke="${color}" stroke-width="1.6"/>`
+      : `<rect x="${xp(k) - dx * 0.27}" width="${dx * .54}" y="${yp(mag)}" height="${yp(0) - yp(mag)}" fill="${color}" rx="1.5"/>`;
     if (state.N <= 16 || k % 4 === 0) out += `<text x="${xp(k)}" y="${h - bottom + 18}" text-anchor="middle" ${k === state.k ? 'class="svg-emphasis"' : ''}>${k}</text>`;
     out += `<rect data-k="${k}" class="hit-area" x="${left + k * dx}" y="${top}" width="${dx}" height="${h - top - 12}"/></g>`;
   });
@@ -131,7 +134,16 @@ function renderCorrelation() {
   const selected = coeffs[state.k], mag = Math.hypot(selected.re, selected.im);
   const idx = signedIndex(state.k, state.N);
   let insight;
-  if (state.k === 0) insight = `DC coefficient: a₀ = ${fmt(selected.re)}, the mean of x[n].`;
+  if (state.preset === 'notes-repeat2' || state.preset === 'notes-repeat4') {
+    const repetitions = state.N / 4;
+    insight = state.k % repetitions
+      ? `Extra frequency bin k = ${state.k}: a${state.k} = 0. The ${repetitions} repeated blocks cancel at this frequency. Zero coefficients are shown as circles on the axis.`
+      : `k = ${state.k} has the same frequency (${fmt(idx / state.N)} cycles/sample) and normalised coefficient as k = ${state.k / repetitions} in a four-sample analysis of this signal. The fundamental period is still 4.`;
+  }
+  else if (state.preset === 'notes-opposite') insight = state.k % 2 === 0
+    ? `Even harmonic k = ${state.k}: a${state.k} = 0. The two blocks cancel because x[n + 4] = −x[n].`
+    : `Odd harmonic k = ${state.k}: the two half-period contributions reinforce. The sign change between the blocks leaves only odd harmonics.`;
+  else if (state.k === 0) insight = `DC coefficient: a₀ = ${fmt(selected.re)}, the mean of x[n].`;
   else if (state.k === state.N / 2) insight = `The Nyquist basis is (−1)ⁿ. Its sine part is zero, so its coefficient is real.`;
   else if (mag < 1e-10) insight = `No component at harmonic ${idx}: both full-period correlations cancel to zero.`;
   else insight = `The pair k = ${state.k} and k = ${state.N - state.k} has amplitude ${fmt(2 * mag)}. For real x[n], these coefficients are complex conjugates.`;
@@ -226,7 +238,7 @@ function syncControls() {
   $('signal-definition').hidden = independent;
   $('orthogonality-notice').hidden = !independent;
   $('preset').value = state.preset; $('period').value = state.N; $('basis-period').value = state.basisN;
-  $('period').disabled = isPrbs || state.preset === 'notes';
+  $('period').disabled = isPrbs || Boolean(lectureSignals[state.preset]);
   $('new-noise').hidden = state.preset !== 'noise';
   for (const id of ['shift', 'tone-q']) $(id).max = state.N - 1;
   for (const id of ['harmonic', 'other-harmonic']) $(id).max = N - 1;
@@ -250,6 +262,9 @@ function syncControls() {
   const defs = {
     mixture: 'x[n] = 0.6 + 1.2 cos(ω₀n) + 0.8 sin(2ω₀n) + 0.4 cos(3ω₀n + π/3)',
     notes: '[x[0], x[1], x[2], x[3]] = [2, 1, 3, −4]',
+    'notes-repeat2': 'Analysis block: [2, 1, 3, −4, 2, 1, 3, −4]',
+    'notes-repeat4': 'Analysis block: four copies of [2, 1, 3, −4]',
+    'notes-opposite': 'Analysis block: [2, 1, 3, −4, −2, −1, −3, 4]',
     cosine: `x[n] = cos(${state.q}ω₀n ${state.phase < 0 ? '−' : '+'} ${Math.abs(state.phase)}°)`,
     sine: `x[n] = sin(${state.q}ω₀n ${state.phase < 0 ? '−' : '+'} ${Math.abs(state.phase)}°)`,
     square: 'x[n] = 1 for 0 ≤ n < N₀/2; −1 for N₀/2 ≤ n < N₀',
@@ -261,11 +276,18 @@ function syncControls() {
     prbs31: 'x[n] ∈ {−1, +1}: maximal-length PRBS from a 5-stage shift register'
   };
   $('signal-definition').innerHTML = `<span class="math-serif">${defs[state.preset]}</span>${shift}. Repeated with period N₀ = ${state.N}.`;
-  $('signal-experiment-note').hidden = independent || (!isPrbs && !['noise', 'notes'].includes(state.preset));
-  $('signal-experiment-note').textContent = state.preset === 'notes'
-    ? state.shift ? 'Circularly shifted version of the lecture notes, Example 13.2.1. A circular shift changes the Fourier coefficient phases while preserving their magnitudes.' : 'Lecture notes, Example 13.2.1: a₀ = 0.5, a₁ = −0.25 − j1.25, a₂ = 2, a₃ = −0.25 + j1.25. Each coefficient is the correlation averaged over four samples.'
+  $('signal-experiment-note').hidden = independent || (!isPrbs && state.preset !== 'noise' && !lectureSignals[state.preset]);
+  $('signal-experiment-note').textContent = lectureSignals[state.preset]
+    ? lectureExperimentNote()
     : isPrbs ? `The PRBS has a fixed maximal period of ${state.N} samples. All non-DC Fourier coefficients have the same magnitude; its small DC term reflects the one-sample imbalance between +1 and −1.` : 'One record is drawn from Gaussian white noise with population mean 0 and variance 1, then repeated. The repeated signal is periodic and has a line spectrum. Its sample mean and harmonic magnitudes fluctuate; a short record is not expected to have a perfectly flat spectrum.';
   syncTransport();
+}
+
+function lectureExperimentNote() {
+  if (state.preset === 'notes-repeat2') return 'Two repetitions: the analysis period is N₀ = 8, while the fundamental period remains 4. Only k = 0, 2, 4, 6 are nonzero; all odd bins are zero. The nonzero normalised coefficients match a four-sample analysis of the same signal.';
+  if (state.preset === 'notes-repeat4') return 'Four repetitions: the analysis period is N₀ = 16, while the fundamental period remains 4. Only k = 0, 4, 8, 12 are nonzero; the three extra bins between each pair are zero. The nonzero normalised coefficients match a four-sample analysis of the same signal.';
+  if (state.preset === 'notes-opposite') return 'The second four-sample block has the opposite sign: x[n + 4] = −x[n]. The fundamental period is now 8. Even harmonics, including DC, cancel; only k = 1, 3, 5, 7 can be nonzero.';
+  return state.shift ? 'Circularly shifted version of the lecture notes, Example 13.2.1. A circular shift changes the Fourier coefficient phases while preserving their magnitudes.' : 'Lecture notes, Example 13.2.1: a₀ = 0.5, a₁ = −0.25 − j1.25, a₂ = 2, a₃ = −0.25 + j1.25. Each coefficient is the correlation averaged over four samples.';
 }
 
 function syncTransport() {
@@ -338,7 +360,7 @@ function setSignalPeriod(N) {
 }
 $('preset').addEventListener('change', e => {
   state.preset = e.target.value;
-  if (state.preset === 'notes') { setSignalPeriod(4); state.shift = 0; }
+  if (lectureSignals[state.preset]) { setSignalPeriod(lectureSignals[state.preset].length); state.shift = 0; }
   if (state.preset === 'prbs15') setSignalPeriod(15);
   if (state.preset === 'prbs31') setSignalPeriod(31);
   if (state.preset === 'noise') state.noiseSeed = randomSeed();
@@ -406,4 +428,5 @@ let resizing = false;
 window.addEventListener('resize', () => { if (resizing) return; resizing = true; requestAnimationFrame(() => { resizing = false; render(); }); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); syncTransport(); } });
 refreshData(); render(); updateURL();
+
 

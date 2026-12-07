@@ -1,5 +1,14 @@
 export const TAU = 2 * Math.PI;
 
+const lectureBlock = [2, 1, 3, -4];
+const lectureRecord = signs => Object.freeze(signs.flatMap(sign => lectureBlock.map(value => sign * value)));
+export const lectureSignals = Object.freeze({
+  notes: lectureRecord([1]),
+  'notes-repeat2': lectureRecord([1, 1]),
+  'notes-repeat4': lectureRecord([1, 1, 1, 1]),
+  'notes-opposite': lectureRecord([1, -1])
+});
+
 export function prbsSequence(order) {
   if (![4, 5].includes(order)) throw new Error('This studio supports PRBS orders 4 and 5.');
   // Primitive recurrences b[n+4] = b[n+1] XOR b[n],
@@ -33,7 +42,7 @@ export function gaussianRecord(N, seed = 1) {
 }
 
 export function signalSamples(N, preset, shift = 0, q = 1, phase = 0, seed = 1) {
-  const record = preset === 'notes' ? [2, 1, 3, -4] : preset === 'noise' ? gaussianRecord(N, seed) : preset === 'prbs15' ? prbsSequence(4) : preset === 'prbs31' ? prbsSequence(5) : null;
+  const record = lectureSignals[preset] || (preset === 'noise' ? gaussianRecord(N, seed) : preset === 'prbs15' ? prbsSequence(4) : preset === 'prbs31' ? prbsSequence(5) : null);
   if (record && record.length !== N) throw new Error('The selected record must use its full period.');
   return Array.from({ length: N }, (_, n) => {
     const t = ((n - shift) % N + N) % N;
@@ -119,4 +128,5 @@ export function hermitianSteps(u, v) {
 
 export function clean(x) { return Math.abs(x) < 1e-12 ? 0 : x; }
 export function signedIndex(k, N) { return k > N / 2 ? k - N : k; }
+
 

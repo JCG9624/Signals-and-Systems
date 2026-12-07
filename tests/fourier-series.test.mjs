@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { signalSamples, prbsSequence, gaussianRecord, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, TAU } from '../studios/fourier-series/math.mjs';
+import { lectureSignals, signalSamples, prbsSequence, gaussianRecord, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, TAU } from '../studios/fourier-series/math.mjs';
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-10, `${msg}: ${a} vs ${b}`);
 for (const N of [4, 8, 15, 16, 31, 32]) {
   const presets = ['mixture', 'cosine', 'sine', 'square', 'pulse', 'impulse', 'constant', 'alternating', 'noise'];
-  if (N === 4) presets.push('notes');
+  presets.push(...Object.keys(lectureSignals).filter(preset => lectureSignals[preset].length === N));
   if (N === 15) presets.push('prbs15');
   if (N === 31) presets.push('prbs31');
   for (const preset of presets) {
@@ -51,6 +51,36 @@ notesCoefficients.forEach((a, k) => {
 });
 assert.deepEqual(signalSamples(4, 'notes', 1), [-4, 2, 1, 3], 'The lecture-notes record supports circular shifts');
 assert.throws(() => signalSamples(8, 'notes'), /full period/);
+for (const repetitions of [2, 4]) {
+  const N = 4 * repetitions, preset = `notes-repeat${repetitions}`;
+  assert.deepEqual(signalSamples(N, preset), Array.from({ length: repetitions }, () => notes).flat(), 'Whole-record repetition preserves every sample');
+  for (const shift of [0, 1, 3, 5, 15]) {
+    const original = dftCoefficients(signalSamples(4, 'notes', shift));
+    const repeated = dftCoefficients(signalSamples(N, preset, shift));
+    repeated.forEach((a, k) => {
+      const expected = k % repetitions === 0 ? original[k / repetitions] : { re: 0, im: 0 };
+      near(a.re, expected.re, `${repetitions} repetitions, shift ${shift}, bin ${k}: real`);
+      near(a.im, expected.im, `${repetitions} repetitions, shift ${shift}, bin ${k}: imaginary`);
+    });
+  }
+  assert.throws(() => signalSamples(4, preset), /full period/);
+}
+assert.deepEqual(signalSamples(8, 'notes-opposite'), [2, 1, 3, -4, -2, -1, -3, 4], 'Only the second four-sample block changes sign');
+for (const shift of [0, 1, 3, 7]) {
+  const opposite = signalSamples(8, 'notes-opposite', shift), a = dftCoefficients(opposite);
+  for (let n = 0; n < 4; n++) assert.equal(opposite[n + 4], -opposite[n], 'Opposite blocks have half-period antisymmetry');
+  a.forEach((value, k) => {
+    if (k % 2 === 0) {
+      near(value.re, 0, `Opposite blocks, even harmonic ${k}: real`);
+      near(value.im, 0, `Opposite blocks, even harmonic ${k}: imaginary`);
+    } else assert.ok(Math.hypot(value.re, value.im) > 0.1, 'The lecture example has four nonzero odd harmonics');
+  });
+}
+const oppositeCoefficients = dftCoefficients(signalSamples(8, 'notes-opposite'));
+near(oppositeCoefficients[1].re, (2 + 5 / Math.sqrt(2)) / 4, 'Odd harmonic 1: analytical real coefficient');
+near(oppositeCoefficients[1].im, (3 / Math.sqrt(2) - 3) / 4, 'Odd harmonic 1: analytical imaginary coefficient');
+near(oppositeCoefficients[3].re, (2 - 5 / Math.sqrt(2)) / 4, 'Odd harmonic 3: analytical real coefficient');
+near(oppositeCoefficients[3].im, (3 / Math.sqrt(2) + 3) / 4, 'Odd harmonic 3: analytical imaginary coefficient');
 const conjugationCheck = hermitianSteps([{re:1,im:1}], [{re:2,im:3}]).path[1];
 near(conjugationCheck.re, 5, 'Hermitian product conjugates the second operand: real');
 near(conjugationCheck.im, -1, 'Hermitian product conjugates the second operand: imaginary');
@@ -81,5 +111,6 @@ for (const N of [8, 15, 16, 31, 32]) {
   shifted.forEach((v, n) => assert.equal(v, first[(n - 2 + N) % N], 'Noise shifts preserve the stored record'));
 }
 assert.throws(() => signalSamples(16, 'prbs15'), /full period/);
-console.log('Mathematics checks passed: odd/even Fourier reconstruction and orthogonality; PRBS periods 15/31, binary balance, circular autocorrelation and flat non-DC spectra; reproducible Gaussian records and circular shifts.');
+console.log('Mathematics checks passed: lecture-note repetitions and zero bins; opposite-sign blocks and odd harmonics; odd/even reconstruction and orthogonality; PRBS spectra; reproducible Gaussian records and circular shifts.');
+
 

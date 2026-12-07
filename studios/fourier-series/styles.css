@@ -57,6 +57,12 @@
 .signal-experiment-note{font-size:14px;line-height:1.65;color:#526c85;margin:0 0 14px;max-width:1100px}
 #new-noise{align-self:flex-end;min-height:40px;padding:10px 14px;font-size:14px}
 .field select:disabled{color:#53677e;background-color:#eef3f8;cursor:default}
+.modulation-toggle{display:flex;align-items:center;gap:10px;min-height:40px;max-width:240px;font-size:14px;font-weight:600;cursor:pointer}
+.modulation-toggle input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--blue);cursor:pointer}
+.modulation-toggle>span{display:flex;flex-direction:column;gap:4px}
+.modulation-toggle small{font-size:13px;font-weight:400;color:var(--muted)}
+.modulation-toggle:has(input:disabled){opacity:.65;cursor:default}
+.modulation-toggle input:disabled{cursor:default}
 @media(max-width:580px){.signal-experiment-note{font-size:13px}#new-noise{font-size:13px;padding:10px 12px}}
 
 .course-nav{padding:10px clamp(16px,3vw,38px);background:#eaf0f5;border-bottom:1px solid #d6e3ef;font:14px/1.5 system-ui,sans-serif}.course-nav a{color:#34566f;text-decoration:none}.course-nav a:hover{text-decoration:underline}.course-nav a:focus-visible{outline:3px solid #78a5cc;outline-offset:3px}

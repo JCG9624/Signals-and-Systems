@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#122d49">
   <meta name="description" content="Explore discrete-time Fourier series coefficients as correlations. Animate the complex sum, reconstruct a periodic sequence, and see orthogonality in action.">
   <title>Fourier Series Studio</title>
-  <link rel="stylesheet" href="studios/fourier-series/styles.css">
-  <script type="module" src="studios/fourier-series/app.mjs?v=98f1d570a2ba"></script>
+  <link rel="stylesheet" href="studios/fourier-series/styles.css?v=10ab90aa94d0">
+  <script type="module" src="studios/fourier-series/app.mjs?v=dec29c53e6d5"></script>
 </head>
 <body>
 <nav class="course-nav" aria-label="Course tools"><a href="index.html">Signals &amp; Systems tools</a></nav>
@@ -30,6 +30,7 @@
       <label class="field"><span>Period N₀</span><select id="period"><option>4</option><option>8</option><option>15</option><option selected>16</option><option>31</option><option>32</option></select></label>
       <label class="field slider-field"><span>Circular shift <output id="shift-value">0 samples</output></span><input id="shift" aria-label="Circular shift in samples" type="range" min="0" max="15" value="0" step="1"></label>
       <div id="tone-controls" class="tone-controls" hidden><label class="field"><span>Signal harmonic q</span><input id="tone-q" type="number" min="0" max="15" value="1"></label><label class="field slider-field"><span>Phase φ <output id="phase-value">0°</output></span><input id="phase" aria-label="Signal phase in degrees" type="range" min="-180" max="180" step="5" value="0"></label></div>
+      <label class="modulation-toggle"><input id="alternate-signs" type="checkbox"><span>Alternate sample signs<small id="modulation-hint">Multiply by (−1)ⁿ</small></span></label>
       <button id="new-noise" class="secondary-button" type="button" hidden>New noise record</button>
       <button id="reset-setup" class="text-button" type="button">Reset setup</button>
     </section>

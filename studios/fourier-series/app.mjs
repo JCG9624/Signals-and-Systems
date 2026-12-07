@@ -1,4 +1,4 @@
-import { TAU, alternateSampleSigns, lectureSignals, signalSamples, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, signedIndex } from './math.mjs?v=7de79f324e11';
+import { TAU, lectureSignals, signalSamples, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, signedIndex } from './math.mjs?v=de8edba8ec2f';
 
 const $ = id => document.getElementById(id);
 const C = { blue: '#2462b4', purple: '#7a43b2', teal: '#087f83', orange: '#dc661c', grey: '#d7dfe9', navy: '#122d49' };
@@ -7,7 +7,9 @@ const validPeriods = [4, 8, 15, 16, 31, 32];
 const params = new URLSearchParams(location.search);
 const bounded = (v, lo, hi, fallback) => Number.isFinite(Number(v)) && v !== null ? Math.max(lo, Math.min(hi, Math.round(Number(v)))) : fallback;
 const randomSeed = () => window.crypto?.getRandomValues ? window.crypto.getRandomValues(new Uint32Array(1))[0] : Math.floor(Math.random() * 4294967296);
-const initialPreset = validPresets.includes(params.get('preset')) ? params.get('preset') : 'mixture';
+const requestedPreset = params.get('preset');
+const legacySignExample = requestedPreset === 'notes-opposite' || (requestedPreset === 'notes-repeat2' && params.get('modulate') === '1');
+const initialPreset = legacySignExample ? 'notes-alternating' : validPresets.includes(requestedPreset) ? requestedPreset : 'mixture';
 const requestedN = validPeriods.includes(Number(params.get('N'))) ? Number(params.get('N')) : 16;
 const initialN = lectureSignals[initialPreset]?.length ?? (initialPreset === 'prbs15' ? 15 : initialPreset === 'prbs31' ? 31 : requestedN);
 const initialBasisN = validPeriods.includes(Number(params.get('basisN'))) ? Number(params.get('basisN')) : initialN;
@@ -15,7 +17,6 @@ const initialTab = ['correlation', 'reconstruction', 'orthogonality'].includes(p
 const initialActiveN = initialTab === 'orthogonality' ? initialBasisN : initialN;
 const state = {
   N: initialN, basisN: initialBasisN, preset: initialPreset,
-  modulate: params.get('modulate') === '1' && initialN % 2 === 0,
   noiseSeed: bounded(params.get('seed'), 0, 4294967295, randomSeed()),
   k: bounded(params.get('k'), 0, initialActiveN - 1, 1), shift: bounded(params.get('shift'), 0, initialN - 1, 0),
   q: bounded(params.get('q'), 0, initialN - 1, 1), phase: bounded(params.get('phase'), -180, 180, 0),
@@ -27,17 +28,14 @@ const state = {
 const activePeriod = () => state.tab === 'orthogonality' ? state.basisN : state.N;
 const maxHarmonic = () => Math.floor(state.N / 2);
 let timer = null, toastTimer = null;
-let sourceSamples = [], x = [], coeffs = [], steps = null, ortho = null, vectorM = [], vectorK = [], vectorSteps = null;
-let modulationHasEffect = false;
+let x = [], coeffs = [], steps = null, ortho = null, vectorM = [], vectorK = [], vectorSteps = null;
 const fmt = (value, digits = 3) => (Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value).toFixed(digits);
 const angleOf = a => Math.hypot(a.re, a.im) < 1e-10 ? '—' : `${fmt(Math.atan2(a.im, a.re) * 180 / Math.PI, 0)}°`;
 const complexString = a => `${fmt(a.re)} ${a.im < -0.0005 ? '−' : '+'} j${fmt(Math.abs(a.im))}`;
 const xml = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
 
 function refreshData() {
-  sourceSamples = signalSamples(state.N, state.preset, state.shift, state.q, state.phase * Math.PI / 180, state.noiseSeed);
-  x = state.modulate ? alternateSampleSigns(sourceSamples) : sourceSamples;
-  modulationHasEffect = state.modulate && x.some((value, n) => Math.abs(value - sourceSamples[n]) > 1e-10);
+  x = signalSamples(state.N, state.preset, state.shift, state.q, state.phase * Math.PI / 180, state.noiseSeed);
   coeffs = dftCoefficients(x);
   steps = correlationSteps(x, state.k);
   ortho = orthogonalitySteps(state.basisN, state.m, state.k);
@@ -138,20 +136,7 @@ function renderCorrelation() {
   const selected = coeffs[state.k], mag = Math.hypot(selected.re, selected.im);
   const idx = signedIndex(state.k, state.N);
   let insight;
-  if (modulationHasEffect) {
-    const originalBin = (state.k + state.N / 2) % state.N;
-    insight = `Multiplication by (−1)ⁿ moves the original bin ${originalBin} to k = ${state.k}: a${state.k} = ${complexString(selected)}. The spectrum shifts by ${state.N / 2} bins, or 0.5 cycles/sample.`;
-  }
-  else if (state.preset === 'notes-repeat2' || state.preset === 'notes-repeat4') {
-    const repetitions = state.N / 4;
-    insight = state.k % repetitions
-      ? `Extra frequency bin k = ${state.k}: a${state.k} = 0. The ${repetitions} repeated blocks cancel at this frequency. Zero coefficients are shown as circles on the axis.`
-      : `k = ${state.k} has the same frequency (${fmt(idx / state.N)} cycles/sample) and normalised coefficient as k = ${state.k / repetitions} in a four-sample analysis of this signal. The fundamental period is still 4.`;
-  }
-  else if (state.preset === 'notes-opposite') insight = state.k % 2 === 0
-    ? `Even harmonic k = ${state.k}: a${state.k} = 0. The two blocks cancel because x[n + 4] = −x[n].`
-    : `Odd harmonic k = ${state.k}: the two half-period contributions reinforce. The sign change between the blocks leaves only odd harmonics.`;
-  else if (state.k === 0) insight = `DC coefficient: a₀ = ${fmt(selected.re)}, the mean of x[n].`;
+  if (state.k === 0) insight = `DC coefficient: a₀ = ${fmt(selected.re)}, the mean of x[n].`;
   else if (state.k === state.N / 2) insight = `The Nyquist basis is (−1)ⁿ. Its sine part is zero, so its coefficient is real.`;
   else if (mag < 1e-10) insight = `No component at harmonic ${idx}: both full-period correlations cancel to zero.`;
   else insight = `The pair k = ${state.k} and k = ${state.N - state.k} has amplitude ${fmt(2 * mag)}. For real x[n], these coefficients are complex conjugates.`;
@@ -247,9 +232,6 @@ function syncControls() {
   $('orthogonality-notice').hidden = !independent;
   $('preset').value = state.preset; $('period').value = state.N; $('basis-period').value = state.basisN;
   $('period').disabled = isPrbs || Boolean(lectureSignals[state.preset]);
-  $('alternate-signs').checked = state.modulate;
-  $('alternate-signs').disabled = state.N % 2 !== 0;
-  $('modulation-hint').textContent = state.N % 2 === 0 ? 'Multiply by (−1)ⁿ' : 'Requires an even analysis period';
   $('new-noise').hidden = state.preset !== 'noise';
   for (const id of ['shift', 'tone-q']) $(id).max = state.N - 1;
   for (const id of ['harmonic', 'other-harmonic']) $(id).max = N - 1;
@@ -275,7 +257,7 @@ function syncControls() {
     notes: '[x[0], x[1], x[2], x[3]] = [2, 1, 3, −4]',
     'notes-repeat2': 'Analysis block: [2, 1, 3, −4, 2, 1, 3, −4]',
     'notes-repeat4': 'Analysis block: four copies of [2, 1, 3, −4]',
-    'notes-opposite': 'Analysis block: [2, 1, 3, −4, −2, −1, −3, 4]',
+    'notes-alternating': 'Analysis block: [2, −1, 3, 4, 2, −1, 3, 4]',
     cosine: `x[n] = cos(${state.q}ω₀n ${state.phase < 0 ? '−' : '+'} ${Math.abs(state.phase)}°)`,
     sine: `x[n] = sin(${state.q}ω₀n ${state.phase < 0 ? '−' : '+'} ${Math.abs(state.phase)}°)`,
     square: 'x[n] = 1 for 0 ≤ n < N₀/2; −1 for N₀/2 ≤ n < N₀',
@@ -286,32 +268,10 @@ function syncControls() {
     prbs15: 'x[n] ∈ {−1, +1}: maximal-length PRBS from a 4-stage shift register',
     prbs31: 'x[n] ∈ {−1, +1}: maximal-length PRBS from a 5-stage shift register'
   };
-  $('signal-definition').innerHTML = modulationHasEffect
-    ? `<span class="math-serif">v[n]: ${defs[state.preset].replaceAll('x[', 'v[')}</span>${shift}. <span class="math-serif">x[n] = (−1)ⁿv[n]</span>, with period N₀ = ${state.N}.`
-    : `<span class="math-serif">${defs[state.preset]}</span>${shift}. Repeated with period N₀ = ${state.N}.`;
-  $('signal-experiment-note').hidden = independent || (!modulationHasEffect && !isPrbs && state.preset !== 'noise' && !lectureSignals[state.preset]);
-  $('signal-experiment-note').textContent = modulationHasEffect ? modulationExperimentNote() : lectureSignals[state.preset]
-    ? lectureExperimentNote()
-    : isPrbs ? `The PRBS has a fixed maximal period of ${state.N} samples. All non-DC Fourier coefficients have the same magnitude; its small DC term reflects the one-sample imbalance between +1 and −1.` : 'One record is drawn from Gaussian white noise with population mean 0 and variance 1, then repeated. The repeated signal is periodic and has a line spectrum. Its sample mean and harmonic magnitudes fluctuate; a short record is not expected to have a perfectly flat spectrum.';
+  $('signal-definition').innerHTML = `<span class="math-serif">${defs[state.preset]}</span>${shift}. Repeated with period N₀ = ${state.N}.`;
+  $('signal-experiment-note').hidden = independent || state.preset !== 'notes-alternating';
+  $('signal-experiment-note').textContent = state.preset === 'notes-alternating' ? 'Samples 2, 4, 6 and 8 change sign: u(2:2:8) = -u(2:2:8). This shifts the eight-point spectrum by four bins (π radians/sample).' : '';
   syncTransport();
-}
-
-function lectureExperimentNote() {
-  if (state.preset === 'notes-repeat2') return 'Two repetitions: the analysis period is N₀ = 8, while the fundamental period remains 4. Only k = 0, 2, 4, 6 are nonzero; all odd bins are zero. The nonzero normalised coefficients match a four-sample analysis of the same signal.';
-  if (state.preset === 'notes-repeat4') return 'Four repetitions: the analysis period is N₀ = 16, while the fundamental period remains 4. Only k = 0, 4, 8, 12 are nonzero; the three extra bins between each pair are zero. The nonzero normalised coefficients match a four-sample analysis of the same signal.';
-  if (state.preset === 'notes-opposite') return 'The second four-sample block has the opposite sign: x[n + 4] = −x[n]. The fundamental period is now 8. Even harmonics, including DC, cancel; only k = 1, 3, 5, 7 can be nonzero.';
-  return state.shift ? 'Circularly shifted version of the lecture notes, Example 13.2.1. A circular shift changes the Fourier coefficient phases while preserving their magnitudes.' : 'Lecture notes, Example 13.2.1: a₀ = 0.5, a₁ = −0.25 − j1.25, a₂ = 2, a₃ = −0.25 + j1.25. Each coefficient is the correlation averaged over four samples.';
-}
-
-function modulationExperimentNote() {
-  const half = state.N / 2;
-  let note = `Alternate samples change sign (MATLAB: u(2:2:end) = -u(2:2:end)). The spectrum shifts by N₀/2 = ${half} bins, equal to π radians/sample. `;
-  const repeatedHalves = sourceSamples.slice(0, half).every((value, n) => Math.abs(value - sourceSamples[n + half]) < 1e-10);
-  if (repeatedHalves) note += half % 2 === 0
-    ? `The identical halves each have ${half} samples. This shift is even, so the nonzero even bins stay at even indices; it does not create an odd-harmonics-only spectrum.`
-    : `The identical halves each have ${half} samples. This shift is odd, so the nonzero even bins move to odd indices.`;
-  else note += 'The sample signs alternate throughout the record; this operation differs from negating the second half.';
-  return note;
 }
 
 function syncTransport() {
@@ -330,7 +290,6 @@ function syncTransport() {
 function updateURL() {
   const p = new URLSearchParams();
   p.set('preset', state.preset); p.set('N', state.N); p.set('k', state.k);
-  if (state.modulate) p.set('modulate', '1');
   if (state.basisN !== state.N) p.set('basisN', state.basisN);
   if (state.preset === 'noise') p.set('seed', state.noiseSeed);
   if (state.shift) p.set('shift', state.shift);
@@ -381,7 +340,6 @@ function switchTab(tab) {
 
 function setSignalPeriod(N) {
   state.N = N; state.k %= N; state.m %= N; state.q %= N; state.shift %= N;
-  if (N % 2 !== 0) state.modulate = false;
   state.reconstructionH = Math.min(state.reconstructionH, maxHarmonic());
 }
 $('preset').addEventListener('change', e => {
@@ -393,7 +351,6 @@ $('preset').addEventListener('change', e => {
   state.reconstructionH = Math.min(2, maxHarmonic()); changed();
 });
 $('period').addEventListener('change', e => { setSignalPeriod(Number(e.target.value)); changed(); });
-$('alternate-signs').addEventListener('change', e => { state.modulate = e.target.checked && state.N % 2 === 0; changed(); });
 $('basis-period').addEventListener('change', e => {
   state.basisN = Number(e.target.value); state.k %= state.basisN; state.m %= state.basisN; changed();
 });
@@ -413,7 +370,7 @@ $('next-k').addEventListener('click', () => { if (state.k < activePeriod() - 1) 
 $('other-harmonic').addEventListener('input', e => { if (e.target.value === '') return; state.m = bounded(e.target.value, 0, activePeriod() - 1, 2); changed(); });
 $('other-harmonic').addEventListener('change', e => { state.m = bounded(e.target.value, 0, activePeriod() - 1, 2); changed(); });
 $('reset-setup').addEventListener('click', () => {
-  Object.assign(state, { N: 16, basisN: 16, preset: 'mixture', modulate: false, noiseSeed: randomSeed(), k: 1, m: 2, shift: 0, q: 1, phase: 0, reconstructionH: 2 }); changed();
+  Object.assign(state, { N: 16, basisN: 16, preset: 'mixture', noiseSeed: randomSeed(), k: 1, m: 2, shift: 0, q: 1, phase: 0, reconstructionH: 2 }); changed();
 });
 for (const tab of ['correlation', 'reconstruction', 'orthogonality']) $(`tab-${tab}`).addEventListener('click', () => switchTab(tab));
 function switchOrthogonalityView(view) { state.orthogonalityView = view; changed({ full: false, reset: false }); }

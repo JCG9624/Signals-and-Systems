@@ -10,7 +10,7 @@ export const lectureSignals = Object.freeze({
   notes: lectureRecord([1]),
   'notes-repeat2': lectureRecord([1, 1]),
   'notes-repeat4': lectureRecord([1, 1, 1, 1]),
-  'notes-opposite': lectureRecord([1, -1])
+  'notes-alternating': Object.freeze(alternateSampleSigns(lectureRecord([1, 1])))
 });
 
 export function prbsSequence(order) {

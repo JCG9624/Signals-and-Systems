@@ -1,4 +1,4 @@
-import { TAU, lectureSignals, signalSamples, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, signedIndex } from './math.mjs';
+import { TAU, lectureSignals, signalSamples, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, signedIndex } from './math.mjs?v=41b0d87a9a08';
 
 const $ = id => document.getElementById(id);
 const C = { blue: '#2462b4', purple: '#7a43b2', teal: '#087f83', orange: '#dc661c', grey: '#d7dfe9', navy: '#122d49' };

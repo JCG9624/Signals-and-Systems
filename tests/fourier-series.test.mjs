@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { lectureSignals, signalSamples, prbsSequence, gaussianRecord, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, TAU } from '../studios/fourier-series/math.mjs';
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-10, `${msg}: ${a} vs ${b}`);
 for (const N of [4, 8, 15, 16, 31, 32]) {
@@ -111,6 +113,17 @@ for (const N of [8, 15, 16, 31, 32]) {
   shifted.forEach((v, n) => assert.equal(v, first[(n - 2 + N) % N], 'Noise shifts preserve the stored record'));
 }
 assert.throws(() => signalSamples(16, 'prbs15'), /full period/);
+// Keep changed HTML and module dependencies out of the browser's previous cache.
+const assetHash = data => createHash('sha256').update(data).digest('hex').slice(0, 12);
+const htmlSource = readFileSync(new URL('../Fourier_Series_Studio.html', import.meta.url), 'utf8');
+const appSource = readFileSync(new URL('../studios/fourier-series/app.mjs', import.meta.url), 'utf8');
+const mathSource = readFileSync(new URL('../studios/fourier-series/math.mjs', import.meta.url));
+const appVersion = htmlSource.match(/src="studios\/fourier-series\/app\.mjs\?v=([a-f0-9]{12})"/);
+const mathVersion = appSource.match(/from '\.\/math\.mjs\?v=([a-f0-9]{12})'/);
+assert.ok(appVersion, 'The HTML must request a versioned application module');
+assert.ok(mathVersion, 'The application must request a versioned mathematics module');
+assert.equal(appVersion[1], assetHash(appSource), 'The application URL changes with its contents');
+assert.equal(mathVersion[1], assetHash(mathSource), 'The mathematics URL changes with its contents');
 console.log('Mathematics checks passed: lecture-note repetitions and zero bins; opposite-sign blocks and odd harmonics; odd/even reconstruction and orthogonality; PRBS spectra; reproducible Gaussian records and circular shifts.');
 
 

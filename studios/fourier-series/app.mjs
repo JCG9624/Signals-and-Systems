@@ -28,6 +28,7 @@ const activePeriod = () => state.tab === 'orthogonality' ? state.basisN : state.
 const maxHarmonic = () => Math.floor(state.N / 2);
 let timer = null, toastTimer = null;
 let sourceSamples = [], x = [], coeffs = [], steps = null, ortho = null, vectorM = [], vectorK = [], vectorSteps = null;
+let modulationHasEffect = false;
 const fmt = (value, digits = 3) => (Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value).toFixed(digits);
 const angleOf = a => Math.hypot(a.re, a.im) < 1e-10 ? '—' : `${fmt(Math.atan2(a.im, a.re) * 180 / Math.PI, 0)}°`;
 const complexString = a => `${fmt(a.re)} ${a.im < -0.0005 ? '−' : '+'} j${fmt(Math.abs(a.im))}`;
@@ -36,6 +37,7 @@ const xml = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 function refreshData() {
   sourceSamples = signalSamples(state.N, state.preset, state.shift, state.q, state.phase * Math.PI / 180, state.noiseSeed);
   x = state.modulate ? alternateSampleSigns(sourceSamples) : sourceSamples;
+  modulationHasEffect = state.modulate && x.some((value, n) => Math.abs(value - sourceSamples[n]) > 1e-10);
   coeffs = dftCoefficients(x);
   steps = correlationSteps(x, state.k);
   ortho = orthogonalitySteps(state.basisN, state.m, state.k);
@@ -136,7 +138,7 @@ function renderCorrelation() {
   const selected = coeffs[state.k], mag = Math.hypot(selected.re, selected.im);
   const idx = signedIndex(state.k, state.N);
   let insight;
-  if (state.modulate) {
+  if (modulationHasEffect) {
     const originalBin = (state.k + state.N / 2) % state.N;
     insight = `Multiplication by (−1)ⁿ moves the original bin ${originalBin} to k = ${state.k}: a${state.k} = ${complexString(selected)}. The spectrum shifts by ${state.N / 2} bins, or 0.5 cycles/sample.`;
   }
@@ -284,11 +286,11 @@ function syncControls() {
     prbs15: 'x[n] ∈ {−1, +1}: maximal-length PRBS from a 4-stage shift register',
     prbs31: 'x[n] ∈ {−1, +1}: maximal-length PRBS from a 5-stage shift register'
   };
-  $('signal-definition').innerHTML = state.modulate
+  $('signal-definition').innerHTML = modulationHasEffect
     ? `<span class="math-serif">v[n]: ${defs[state.preset].replaceAll('x[', 'v[')}</span>${shift}. <span class="math-serif">x[n] = (−1)ⁿv[n]</span>, with period N₀ = ${state.N}.`
     : `<span class="math-serif">${defs[state.preset]}</span>${shift}. Repeated with period N₀ = ${state.N}.`;
-  $('signal-experiment-note').hidden = independent || (!state.modulate && !isPrbs && state.preset !== 'noise' && !lectureSignals[state.preset]);
-  $('signal-experiment-note').textContent = state.modulate ? modulationExperimentNote() : lectureSignals[state.preset]
+  $('signal-experiment-note').hidden = independent || (!modulationHasEffect && !isPrbs && state.preset !== 'noise' && !lectureSignals[state.preset]);
+  $('signal-experiment-note').textContent = modulationHasEffect ? modulationExperimentNote() : lectureSignals[state.preset]
     ? lectureExperimentNote()
     : isPrbs ? `The PRBS has a fixed maximal period of ${state.N} samples. All non-DC Fourier coefficients have the same magnitude; its small DC term reflects the one-sample imbalance between +1 and −1.` : 'One record is drawn from Gaussian white noise with population mean 0 and variance 1, then repeated. The repeated signal is periodic and has a line spectrum. Its sample mean and harmonic magnitudes fluctuate; a short record is not expected to have a perfectly flat spectrum.';
   syncTransport();

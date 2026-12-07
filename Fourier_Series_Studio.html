@@ -26,8 +26,8 @@
     </section>
 
     <section id="signal-controls" class="signal-controls" aria-label="Signal setup">
-      <label class="field preset-field"><span>Periodic signal</span><select id="preset"><option value="mixture">Harmonic mixture</option><option value="cosine">Single cosine</option><option value="sine">Single sine</option><option value="square">Square wave</option><option value="pulse">Short rectangular pulse</option><option value="impulse">One impulse per period</option><option value="constant">Constant</option><option value="alternating">Alternating samples</option><option value="noise">Periodic noise</option><option value="prbs15">PRBS · 15 samples</option><option value="prbs31">PRBS · 31 samples</option></select></label>
-      <label class="field"><span>Period N₀</span><select id="period"><option>8</option><option>15</option><option selected>16</option><option>31</option><option>32</option></select></label>
+      <label class="field preset-field"><span>Periodic signal</span><select id="preset"><option value="mixture">Harmonic mixture</option><option value="notes">Lecture notes · N₀=4</option><option value="cosine">Single cosine</option><option value="sine">Single sine</option><option value="square">Square wave</option><option value="pulse">Short rectangular pulse</option><option value="impulse">One impulse per period</option><option value="constant">Constant</option><option value="alternating">Alternating samples</option><option value="noise">Periodic noise</option><option value="prbs15">PRBS · 15 samples</option><option value="prbs31">PRBS · 31 samples</option></select></label>
+      <label class="field"><span>Period N₀</span><select id="period"><option>4</option><option>8</option><option>15</option><option selected>16</option><option>31</option><option>32</option></select></label>
       <label class="field slider-field"><span>Circular shift <output id="shift-value">0 samples</output></span><input id="shift" aria-label="Circular shift in samples" type="range" min="0" max="15" value="0" step="1"></label>
       <div id="tone-controls" class="tone-controls" hidden><label class="field"><span>Signal harmonic q</span><input id="tone-q" type="number" min="0" max="15" value="1"></label><label class="field slider-field"><span>Phase φ <output id="phase-value">0°</output></span><input id="phase" aria-label="Signal phase in degrees" type="range" min="-180" max="180" step="5" value="0"></label></div>
       <button id="new-noise" class="secondary-button" type="button" hidden>New noise record</button>
@@ -44,7 +44,7 @@
 
     <aside id="orthogonality-notice" class="independence-notice" hidden aria-label="Orthogonality is independent of the input signal">
       <div><strong>Independent of the input signal</strong><p>This experiment uses only the number of samples N₀ and the harmonic indices m and k. The selected input x[n] is not used.</p></div>
-      <label class="field"><span>Number of samples N₀</span><select id="basis-period"><option>8</option><option>15</option><option selected>16</option><option>31</option><option>32</option></select></label>
+      <label class="field"><span>Number of samples N₀</span><select id="basis-period"><option>4</option><option>8</option><option>15</option><option selected>16</option><option>31</option><option>32</option></select></label>
     </aside>
 
     <section id="reference-controls" class="harmonic-controls" aria-label="Reference harmonic">
@@ -114,3 +114,4 @@
   <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
+

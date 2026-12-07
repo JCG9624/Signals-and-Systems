@@ -2,14 +2,14 @@ import { TAU, signalSamples, dftCoefficients, correlationSteps, reconstruct, ort
 
 const $ = id => document.getElementById(id);
 const C = { blue: '#2462b4', purple: '#7a43b2', teal: '#087f83', orange: '#dc661c', grey: '#d7dfe9', navy: '#122d49' };
-const validPresets = ['mixture', 'cosine', 'sine', 'square', 'pulse', 'impulse', 'constant', 'alternating', 'noise', 'prbs15', 'prbs31'];
-const validPeriods = [8, 15, 16, 31, 32];
+const validPresets = ['mixture', 'notes', 'cosine', 'sine', 'square', 'pulse', 'impulse', 'constant', 'alternating', 'noise', 'prbs15', 'prbs31'];
+const validPeriods = [4, 8, 15, 16, 31, 32];
 const params = new URLSearchParams(location.search);
 const bounded = (v, lo, hi, fallback) => Number.isFinite(Number(v)) && v !== null ? Math.max(lo, Math.min(hi, Math.round(Number(v)))) : fallback;
 const randomSeed = () => window.crypto?.getRandomValues ? window.crypto.getRandomValues(new Uint32Array(1))[0] : Math.floor(Math.random() * 4294967296);
 const initialPreset = validPresets.includes(params.get('preset')) ? params.get('preset') : 'mixture';
 const requestedN = validPeriods.includes(Number(params.get('N'))) ? Number(params.get('N')) : 16;
-const initialN = initialPreset === 'prbs15' ? 15 : initialPreset === 'prbs31' ? 31 : requestedN;
+const initialN = initialPreset === 'notes' ? 4 : initialPreset === 'prbs15' ? 15 : initialPreset === 'prbs31' ? 31 : requestedN;
 const initialBasisN = validPeriods.includes(Number(params.get('basisN'))) ? Number(params.get('basisN')) : initialN;
 const initialTab = ['correlation', 'reconstruction', 'orthogonality'].includes(params.get('view')) ? params.get('view') : 'correlation';
 const initialActiveN = initialTab === 'orthogonality' ? initialBasisN : initialN;
@@ -226,7 +226,7 @@ function syncControls() {
   $('signal-definition').hidden = independent;
   $('orthogonality-notice').hidden = !independent;
   $('preset').value = state.preset; $('period').value = state.N; $('basis-period').value = state.basisN;
-  $('period').disabled = isPrbs;
+  $('period').disabled = isPrbs || state.preset === 'notes';
   $('new-noise').hidden = state.preset !== 'noise';
   for (const id of ['shift', 'tone-q']) $(id).max = state.N - 1;
   for (const id of ['harmonic', 'other-harmonic']) $(id).max = N - 1;
@@ -249,6 +249,7 @@ function syncControls() {
   const shift = state.shift ? `, circularly shifted by ${state.shift} ${state.shift === 1 ? 'sample' : 'samples'}` : '';
   const defs = {
     mixture: 'x[n] = 0.6 + 1.2 cos(ω₀n) + 0.8 sin(2ω₀n) + 0.4 cos(3ω₀n + π/3)',
+    notes: '[x[0], x[1], x[2], x[3]] = [2, 1, 3, −4]',
     cosine: `x[n] = cos(${state.q}ω₀n ${state.phase < 0 ? '−' : '+'} ${Math.abs(state.phase)}°)`,
     sine: `x[n] = sin(${state.q}ω₀n ${state.phase < 0 ? '−' : '+'} ${Math.abs(state.phase)}°)`,
     square: 'x[n] = 1 for 0 ≤ n < N₀/2; −1 for N₀/2 ≤ n < N₀',
@@ -260,8 +261,10 @@ function syncControls() {
     prbs31: 'x[n] ∈ {−1, +1}: maximal-length PRBS from a 5-stage shift register'
   };
   $('signal-definition').innerHTML = `<span class="math-serif">${defs[state.preset]}</span>${shift}. Repeated with period N₀ = ${state.N}.`;
-  $('signal-experiment-note').hidden = independent || (!isPrbs && state.preset !== 'noise');
-  $('signal-experiment-note').textContent = isPrbs ? `The PRBS has a fixed maximal period of ${state.N} samples. All non-DC Fourier coefficients have the same magnitude; its small DC term reflects the one-sample imbalance between +1 and −1.` : 'One record is drawn from Gaussian white noise with population mean 0 and variance 1, then repeated. The repeated signal is periodic and has a line spectrum. Its sample mean and harmonic magnitudes fluctuate; a short record is not expected to have a perfectly flat spectrum.';
+  $('signal-experiment-note').hidden = independent || (!isPrbs && !['noise', 'notes'].includes(state.preset));
+  $('signal-experiment-note').textContent = state.preset === 'notes'
+    ? state.shift ? 'Circularly shifted version of the lecture notes, Example 13.2.1. A circular shift changes the Fourier coefficient phases while preserving their magnitudes.' : 'Lecture notes, Example 13.2.1: a₀ = 0.5, a₁ = −0.25 − j1.25, a₂ = 2, a₃ = −0.25 + j1.25. Each coefficient is the correlation averaged over four samples.'
+    : isPrbs ? `The PRBS has a fixed maximal period of ${state.N} samples. All non-DC Fourier coefficients have the same magnitude; its small DC term reflects the one-sample imbalance between +1 and −1.` : 'One record is drawn from Gaussian white noise with population mean 0 and variance 1, then repeated. The repeated signal is periodic and has a line spectrum. Its sample mean and harmonic magnitudes fluctuate; a short record is not expected to have a perfectly flat spectrum.';
   syncTransport();
 }
 
@@ -335,6 +338,7 @@ function setSignalPeriod(N) {
 }
 $('preset').addEventListener('change', e => {
   state.preset = e.target.value;
+  if (state.preset === 'notes') { setSignalPeriod(4); state.shift = 0; }
   if (state.preset === 'prbs15') setSignalPeriod(15);
   if (state.preset === 'prbs31') setSignalPeriod(31);
   if (state.preset === 'noise') state.noiseSeed = randomSeed();
@@ -402,3 +406,4 @@ let resizing = false;
 window.addEventListener('resize', () => { if (resizing) return; resizing = true; requestAnimationFrame(() => { resizing = false; render(); }); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); syncTransport(); } });
 refreshData(); render(); updateURL();
+

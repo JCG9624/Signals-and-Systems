@@ -33,8 +33,8 @@ export function gaussianRecord(N, seed = 1) {
 }
 
 export function signalSamples(N, preset, shift = 0, q = 1, phase = 0, seed = 1) {
-  const record = preset === 'noise' ? gaussianRecord(N, seed) : preset === 'prbs15' ? prbsSequence(4) : preset === 'prbs31' ? prbsSequence(5) : null;
-  if (record && record.length !== N) throw new Error('The selected PRBS must use its full period.');
+  const record = preset === 'notes' ? [2, 1, 3, -4] : preset === 'noise' ? gaussianRecord(N, seed) : preset === 'prbs15' ? prbsSequence(4) : preset === 'prbs31' ? prbsSequence(5) : null;
+  if (record && record.length !== N) throw new Error('The selected record must use its full period.');
   return Array.from({ length: N }, (_, n) => {
     const t = ((n - shift) % N + N) % N;
     if (record) return record[t];
@@ -119,3 +119,4 @@ export function hermitianSteps(u, v) {
 
 export function clean(x) { return Math.abs(x) < 1e-12 ? 0 : x; }
 export function signedIndex(k, N) { return k > N / 2 ? k - N : k; }
+

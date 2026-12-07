@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { signalSamples, prbsSequence, gaussianRecord, dftCoefficients, correlationSteps, reconstruct, orthogonalitySteps, harmonicVector, hermitianSteps, TAU } from '../studios/fourier-series/math.mjs';
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-10, `${msg}: ${a} vs ${b}`);
-for (const N of [8, 15, 16, 31, 32]) {
+for (const N of [4, 8, 15, 16, 31, 32]) {
   const presets = ['mixture', 'cosine', 'sine', 'square', 'pulse', 'impulse', 'constant', 'alternating', 'noise'];
+  if (N === 4) presets.push('notes');
   if (N === 15) presets.push('prbs15');
   if (N === 31) presets.push('prbs31');
   for (const preset of presets) {
@@ -40,6 +41,16 @@ for (const N of [8, 15, 16, 31, 32]) {
     near(dot.path[N].im, 0, 'Complete Hermitian product is real');
   }
 }
+const notes = signalSamples(4, 'notes');
+assert.deepEqual(notes, [2, 1, 3, -4], 'Example 13.2.1 uses the four samples from the lecture notes');
+const notesCoefficients = dftCoefficients(notes);
+const expectedNotes = [{ re: 0.5, im: 0 }, { re: -0.25, im: -1.25 }, { re: 2, im: 0 }, { re: -0.25, im: 1.25 }];
+notesCoefficients.forEach((a, k) => {
+  near(a.re, expectedNotes[k].re, `Lecture notes a${k}: real`);
+  near(a.im, expectedNotes[k].im, `Lecture notes a${k}: imaginary`);
+});
+assert.deepEqual(signalSamples(4, 'notes', 1), [-4, 2, 1, 3], 'The lecture-notes record supports circular shifts');
+assert.throws(() => signalSamples(8, 'notes'), /full period/);
 const conjugationCheck = hermitianSteps([{re:1,im:1}], [{re:2,im:3}]).path[1];
 near(conjugationCheck.re, 5, 'Hermitian product conjugates the second operand: real');
 near(conjugationCheck.im, -1, 'Hermitian product conjugates the second operand: imaginary');
@@ -71,3 +82,4 @@ for (const N of [8, 15, 16, 31, 32]) {
 }
 assert.throws(() => signalSamples(16, 'prbs15'), /full period/);
 console.log('Mathematics checks passed: odd/even Fourier reconstruction and orthogonality; PRBS periods 15/31, binary balance, circular autocorrelation and flat non-DC spectra; reproducible Gaussian records and circular shifts.');
+

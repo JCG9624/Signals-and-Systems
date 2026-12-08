@@ -31,6 +31,8 @@
     .card p { color: var(--muted); font-size: .96rem; margin: 0 0 1.5rem; }
     .card-credit { display: block; font-size: .8rem; line-height: 1.4; color: #63778b; margin: -.6rem 0 1rem; }
     .open { color: var(--primary); font-size: .93rem; font-weight: 700; margin-top: auto; }
+    .further-study { color: var(--muted); font-size: .96rem; line-height: 1.65; margin-top: 1rem; }
+    .further-study a { color: var(--primary); text-underline-offset: .2em; }
     footer { padding: 1.4rem 1.25rem 2rem; text-align: center; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
     @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
   </style>
@@ -229,11 +231,24 @@
           </a>
         </div>
       </section>
+      <section aria-labelledby="dt-applications">
+        <h3 id="dt-applications">Applications (extracurricular)</h3>
+        <div class="grid">
+          <a class="card" href="Speech_Spectrogram_Studio.html">
+            <span class="tag">Speech processing · Extracurricular · Beta version</span>
+            <h4>Speech Spectrogram Studio</h4>
+            <p>An introductory exploration of speech and the short-time Fourier transform. Animate a moving window, compare words, speakers and window lengths, and see how a spectrogram reveals timing that a whole-record magnitude spectrum hides.</p>
+            <span class="open">Open beta version</span>
+          </a>
+        </div>
+        <p class="further-study">This beta studio is intended for introductory teaching and exploration. For more detailed study and further development, use <a href="https://speechprocessingbook.aalto.fi/representations/short-time-analysis/" target="_blank" rel="noopener">Aalto University’s resources on short-time speech analysis</a>.</p>
+      </section>
     </section>
   </main>
   <footer>Signals &amp; Systems · Interactive learning materials</footer>
 </body>
 </html>
+
 
 
 

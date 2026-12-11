@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Frequency response identification | Signals & Systems</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#142b47;font:16px/1.45 Arial,sans-serif}main,header>div{width:min(1220px,94%);margin:auto}header{background:#112b49;color:white}header>div,.row,.hero,.legend,label{display:flex;align-items:center;justify-content:space-between;gap:12px}header>div{height:58px}header strong{display:flex;align-items:center;gap:12px;letter-spacing:.2px}header small{color:#c2d4eb;border-left:1px solid #64788d;padding-left:16px;font-size:14px}button,select{cursor:pointer;font:600 14px Arial;color:inherit;border:1px solid #d4dfeb;border-radius:7px;background:white;padding:10px 13px}button:hover,select:hover{filter:brightness(.96)}header button{background:none;color:white;border:none;font-weight:400;font-size:15px}header button:hover{background:#25405e}.hero{padding:22px 0}h1,h2,p{margin:0}h1{font-size:clamp(27px,3vw,38px);letter-spacing:-1.3px;line-height:1.22;margin-bottom:6px}p{color:#50647c}h2{font-size:19px;letter-spacing:-.35px}.layout{display:grid;grid-template-columns:302px minmax(0,1fr);gap:18px;align-items:start}section,aside,details{background:white;border:1px solid #dce4ee;border-radius:13px;box-shadow:0 2px 4px #153a6005;padding:20px}section+section,details{margin-top:16px}.switch{display:flex;padding:4px;background:#edf2f8;border-radius:9px}.switch button{background:transparent;border:0;color:#53687f;flex:1;white-space:nowrap}.switch .on{background:white;color:#135bd3;box-shadow:0 1px 4px #14375a21}.switch.compact button{padding:7px 12px}aside .switch{margin:16px 0 12px}aside p,details p{font-size:15px}hr{border:none;border-top:1px solid #e2e9f2;margin:20px 0}label{font-weight:600;font-size:15px}output{color:#155bd2;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#2166db;margin:14px 0 0;cursor:pointer}.ends,.legend,.meta{font-size:14px;color:#52667d}.ends{display:flex;justify-content:space-between;margin-bottom:20px;font-size:13px}.primary{background:#1a60dc;color:white;border:none;flex:1;padding:14px 5px;font-size:16px}.primary span{margin-right:9px}select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1L6 6L11 1' fill='none' stroke='%23394e68' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;padding:12px 27px 12px 10px}progress{width:100%;accent-color:#2166dd;height:10px;display:block;margin:8px 0 15px}.legend{justify-content:flex-start;flex-wrap:wrap;gap:8px 20px;margin:12px 0 5px}.legend span,.legend label{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:400}.legend i{width:21px;height:3px;background:var(--c);border-radius:2px}.legend .dot{height:9px;width:9px;background:#ec7521;border-radius:50%}canvas{display:block;width:100%}#time{height:185px}#freq{height:238px}.info{background:#eef5ff;color:#264d80;border-radius:8px;padding:12px 14px;font-size:14px;margin-top:12px}.meta{font-variant-numeric:tabular-nums}.legend label{cursor:pointer}input[type=checkbox]{accent-color:#203d61;width:16px;height:16px;margin:0}summary{cursor:pointer;font-weight:bold}details p{margin:12px 0}details{margin-bottom:36px}#bins{height:140px}#new{width:100%;margin-top:10px}#status{margin-top:19px;font-size:14px}.hero svg{width:285px;flex-shrink:0}.math{font:19px Georgia,serif;text-align:center;color:#17365e}#inspect{min-height:22px;text-align:center}#freq{cursor:crosshair}
+@media(max-width:900px){.layout{grid-template-columns:255px minmax(0,1fr);gap:10px}aside,section{padding:14px}.hero svg{width:215px}.row{flex-wrap:wrap}.legend{gap:8px 12px}}
+@media(max-width:710px){.layout{display:block}aside{margin-bottom:14px}.hero svg,header small{display:none}.hero{padding:16px 0}.controls{display:grid;grid-template-columns:1fr 1fr;gap:15px}label{font-size:14px}.ends{margin-bottom:6px}hr{margin:12px 0}#status{margin-top:10px}.hero p{font-size:15px}#time{height:200px}#new{margin-top:6px}.info{margin-top:8px}header strong{gap:6px}}
+header a{color:white;font-size:14px;text-underline-offset:3px}header nav{display:flex;align-items:center;gap:12px}@media(max-width:480px){header>div{height:auto;min-height:58px;flex-wrap:wrap;padding:8px 0;gap:4px}header nav{margin-left:auto}}</style>
+<header><div><strong><svg width="36" height="30" viewBox="0 0 36 30"><path d="M0 16H7L11 4L17 26L23 9L27 16H36" fill="none" stroke="#76bcff" stroke-width="2.6" stroke-linejoin="round"/></svg>Signals &amp; Systems <small>Interactive lab</small></strong><nav><a href="./index.html#dt-applications">Back to main menu</a><button id="reset">↺ &nbsp;Reset</button></nav></div></header>
+<main>
+<div class=hero><div><h1>Frequency response identification</h1><p>Measure a series RLC band-pass filter with a PRBS or one sine wave at a time.</p></div>
+<svg viewBox="0 0 285 84" aria-label="Series inductor, capacitor and resistor. Output measured across R.">
+<g stroke="#294c71" fill="none" stroke-width="1.9"><path d="M36 24H68a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0H161M161 10V38M168 10V38M168 24H246M36 72H246M214 24V34l-6 3 12 5-12 5 12 5-12 5 6 4V72"/><circle cx="36" cy="24" r="3" fill="white"/><circle cx="36" cy="72" r="3" fill="white"/><circle cx="246" cy="24" r="3" fill="white"/><circle cx="246" cy="72" r="3" fill="white"/></g>
+<g font-family="Georgia" font-size="17" font-style="italic" fill="#193b62"><text x="3" y="53" fill="#155bd2">x(t)</text><text x="253" y="53" fill="#c55911">y(t)</text><text x="91" y="14">L</text><text x="141" y="17">C</text><text x="187" y="54">R</text></g></svg></div>
+<div class=layout>
+<aside><h2>Experiment</h2>
+<div class=switch><button id=pr class=on>PRBS</button><button id=sn>Single tone</button></div>
+<p id=desc></p><hr>
+<div class=controls><div><label for=reps>Records to average <output id=nr></output></label><input id=reps type=range min=1 max=100 value=16><div class=ends><span>1</span><span>100</span></div></div>
+<div><label for=noise>Noise σ <output id=ns></output></label><input id=noise type=range min=0 max=0.5 step=.01 value=.15><div class=ends><span>0 V</span><span>0.50 V</span></div></div></div>
+<div class=row><button class=primary id=play></button><select id=speed aria-label="Playback speed"><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option></select></div>
+<div class=row id=status><b id=stage></b><span id=count></span></div><progress id=prog></progress>
+<div class=row><button id=step>Step</button><button id=finish>Show result</button></div>
+<button id=new>New noise sample</button>
+<hr><h2>RLC circuit</h2><div class=legend style="justify-content:space-between"><span>Resonance</span><b>100 Hz</b></div><div class=legend style="justify-content:space-between"><span>Bandwidth</span><b>50 Hz</b></div><div class=info id=note></div></aside>
+<div style="min-width:0">
+<section id=startup>
+<div class=row><h2 id=startTitle>Start-up from rest</h2><span class=meta id=duration></span></div>
+<div class=legend><span><i style="--c:#ac4976"></i>First record</span><span><i style="--c:#168172"></i>Second record</span><span class=meta>Noise-free output · first 40 ms of each record</span></div>
+<canvas id=initial style="height:192px" aria-label="Comparison of first and second output periods from the same run"></canvas>
+<div style="display:flex;height:13px;border-radius:4px;overflow:hidden;background:#eaf0f6;margin:10px 0 6px"><div id=cut style="background:#ac4976"></div><div id=kept style="background:#168172"></div></div>
+<div class=row style="font-size:14px"><b style="color:#96345e">Discard 0–100 ms</b><b style="color:#117061" id=keepText></b></div>
+</section>
+<section><div class=row><h2>Time signals</h2><span id=rec class=meta></span></div>
+<div class=legend><span><i style="--c:#2166dc"></i>Input x[n]</span><span><i style="--c:#b9c5d4"></i>Latest noisy output</span><span><i style="--c:#e87319"></i><span id=meanKey>Mean output</span></span></div>
+<div class=meta style="margin:8px 0">Sampling at 20.32 kHz · 49.21 µs per sample · 2,032 samples per record</div><canvas id=time aria-label="Input and measured output in volts over one aligned record"></canvas></section>
+<section><div class=row><h2>Frequency response</h2><div class="switch compact"><button id=mag class=on>Magnitude</button><button id=ph>Phase</button></div></div>
+<div class=legend><span><i class=dot></i>FFT estimate</span><label><input type=checkbox checked id=truth><i style="--c:#18395f"></i>True response</label><label><input type=checkbox id=first><span id=firstLabel>Start-up period</span></label></div>
+<canvas id=freq aria-label="Estimated frequency response versus logarithmic frequency"></canvas><div id=inspect class=meta></div></section>
+</div></div>
+<details id=why><summary>How does the FFT give the frequency response?</summary>
+<p id=explain></p><canvas id=bins aria-label="Normalised FFT amplitude of repeated input at the first few harmonics"></canvas>
+<p class=math>Ĥ[k] = FFT(ȳ)[k] / FFT(x)[k]</p>
+<p>Align the records and average the output at each sample before taking the FFT. By linearity, this gives the same ratio as transforming the entire repeated record and keeping only the excited bins. Average the complex values before converting to dB or phase.</p>
+<p>Independent, zero-mean measurement noise has standard deviation σ/√M after M averages. Disturbances that repeat in step with the input can survive averaging.</p>
+<p><b>Simulation assumptions.</b> The output is the voltage across R in §7.6.3. The PRBS starts with zero inductor current and zero capacitor voltage. The circuit runs continuously across every repetition. The transient envelope decays as exp(−50πt), falling to about 1.5 × 10⁻⁷ of its initial value after 100 ms. We discard the first 2,032 samples of both signals and average the remaining complete periods. The single-tone sweep starts from rest and preserves the inductor current and capacitor voltage at each frequency change. Each 100 ms record contains an integer number of cycles. We discard the first record at every frequency and average the rest. A zero-order hold keeps each PRBS bit at ±1 V for 1/1,270 s. We solve the continuous-time RLC equations between switches and sample both voltages at the midpoint of every measurement interval. Independent Gaussian noise is added to the measured output. Harmonics above Nyquist can alias, so the sampled PRBS estimate can differ slightly from the continuous-time curve even without noise.</p>
+<p class=math>H(j2πf) = 1 / [1 + jQ(f/fᵣ − fᵣ/f)]</p>
+<p>Here Q = 2, fᵣ = 100 Hz and the measurement rate is 20,320 Hz. Both experiments use 2,032 samples per 100 ms record and test the same 63 positive frequencies. A sine wave has a peak amplitude of 1 V. We show the first 63 positive harmonics (10–630 Hz) for comparison. Increasing the measurement rate leaves their 10 Hz spacing unchanged. Playback is slowed for display.</p>
+</details></main>
+ <script>
+const $=id=>document.getElementById(id),N=2032,pi=Math.PI,arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)),cis=a=>[Math.cos(a),Math.sin(a)],mul=([a,b],[c,d])=>[a*c-b*d,a*d+b*c],conj=([a,b])=>[a,-b],div=(a,b)=>mul(a,conj(b)).map(v=>v/(b[0]**2+b[1]**2))
+// Bluestein transform via a 4096-point radix-2 convolution
+const P=4096,tw=arr(P/2,i=>cis(-2*pi*i/P)),ch=arr(N,i=>cis(-pi*i*i/N))
+function radix(a,b,sign=1){
+ for(let i=1,j=0;i<P;i++){
+  let k=P>>1;while(j&k){j^=k;k>>=1}j^=k
+  if(i<j){let u=a[i],v=b[i];a[i]=a[j];b[i]=b[j];a[j]=u;b[j]=v}
+ }
+ for(let h=1;h<P;h*=2)for(let i=0;i<P;i+=2*h)for(let j=0;j<h;j++){
+  let w=tw[j*P/(2*h)],c=w[0],s=w[1]*sign,k=i+j,l=k+h
+  let u=a[l]*c-b[l]*s,v=a[l]*s+b[l]*c
+  a[l]=a[k]-u;b[l]=b[k]-v;a[k]+=u;b[k]+=v
+ }
+}
+let br=new Float64Array(P),bi=new Float64Array(P)
+for(let k=0;k<P;k++){let w=ch[Math.min(k,P-k)];if(w){br[k]=w[0];bi[k]=-w[1]}}
+radix(br,bi)
+function fft(x){
+ let a=new Float64Array(P),b=new Float64Array(P)
+ for(let k=0;k<N;k++){a[k]=x[k]*ch[k][0];b[k]=x[k]*ch[k][1]}
+ radix(a,b)
+ for(let k=0;k<P;k++){let r=a[k];a[k]=r*br[k]-b[k]*bi[k];b[k]=r*bi[k]+b[k]*br[k]}
+ radix(a,b,-1)
+ return arr(64,k=>mul([a[k]/P,b[k]/P],ch[k]))
+}
+function H(f){if(!f)return [0,0];return div([1,0],[1,2*(f/100-100/f)])}
+let state=127,prbs=arr(127,()=>{let b=state&1;state=(state>>1)|(((state^(state>>1))&1)<<6);return 2*b-1})
+let tone=false,phase=false,seed=51,m=1,t=1,playing=false,timer,bin=10,data=[],one=[],x,X,y,avg,last,progress=1
+const periods=()=>+$('reps').value,sigma=()=>+$('noise').value
+let clean=[],measured=[]
+// Exact sinusoidal particular solution plus the RLC natural response.
+// Every switch occurs at an integer number of cycles of the previous tone.
+const w0=200*pi,alpha=w0/4,wd=Math.sqrt(w0*w0-alpha*alpha)
+function free(vc,vr,dt){
+ const e=Math.exp(-alpha*dt),c=e*Math.cos(wd*dt),s=e*Math.sin(wd*dt)/wd
+ return [(c+alpha*s)*vc+2*w0*s*vr,-w0*s*vc/2+(c-alpha*s)*vr]
+}
+function boundary(k){const h=H(10*k);return [-20*h[0]/k,h[1]]}
+function initialState(k){
+ let c=0,r=0
+ for(let j=1;j<k;j++){
+  let [a,b]=boundary(j),[dc,dr]=free(c-a,r-b,(periods()+1)/10)
+  c=a+dc;r=b+dr
+ }
+ return [c,r]
+}
+function setup(){
+ if(tone){
+  let h=H(t*10)
+  x=arr(N,i=>Math.sin(2*pi*t*(i+.5)/N))
+  y=x.map((v,i)=>v*h[0]+Math.cos(2*pi*t*(i+.5)/N)*h[1])
+  let [c,r]=initialState(t),[a,b]=boundary(t)
+  clean=arr(3,j=>y.map((v,i)=>v+free(c-a,r-b,j/10+(i+.5)/20320)[1]))
+  last=measure(clean[0],0)
+ }else{
+  x=arr(N,i=>prbs[i>>4])
+  // States are capacitor voltage and resistor voltage. Exact half-step.
+  let w=2*pi*100,d=w/4,q=Math.sqrt(w*w-d*d),dt=.5/20320
+  let c=Math.exp(-d*dt)*Math.cos(q*dt),s=Math.exp(-d*dt)*Math.sin(q*dt)/q
+  let vc=0,vr=0
+  function half(u){
+   let e=vc-u
+   vc=u+(c+d*s)*e+2*w*s*vr
+   vr=-w*s*e/2+(c-d*s)*vr
+  }
+  // One continuous acquisition. The state is never reset at a period boundary.
+  clean=arr(periods()+1,()=>x.map(u=>{half(u);let v=vr;half(u);return v}))
+  measured=clean.map((v,i)=>measure(v,i))
+  last=measured[0]
+
+ }
+ X=fft(x)
+ {let Y0=fft(last);for(let k=tone?t:1;k<=(tone?t:63);k++)one[k]=div(Y0[k],X[k])}
+ avg=Array(N).fill(0)
+}
+function measure(y,i){
+ let z=(seed+Math.imul(657931,i)+Math.imul(97241,t))>>>0
+ const rand=()=>{let a=z=(z+0x9e3779b9)>>>0;a=Math.imul(a^(a>>>16),0x21f0aaad);a=Math.imul(a^(a>>>15),0x735a2d97);return (((a^(a>>>15))>>>0)+.5)/4294967296}
+ let sd=sigma();return y.map(v=>v+sd*Math.sqrt(-2*Math.log(rand()))*Math.cos(2*pi*rand()))
+}
+function record(i){
+ last=tone?measure(clean[i]||y,i):measured[i]
+ avg=avg.map((v,j)=>v+(last[j]-v)/i)
+ if(i===1||i===m){
+ let Y=fft(avg)
+ for(let k=tone?t:1;k<=(tone?t:63);k++){data[k]=div(Y[k],X[k])}
+ }
+}
+function compute(){setup();for(let i=1;i<=m;i++)record(i)}
+function reset(){playing=false;progress=1;t=1;m=0;data=[];one=[];bin=tone?1:10;compute();render()}
+function done(){return tone?t===63&&m>0:m===periods()}
+function advance(){
+ if(tone){if(!m){m=periods()}else if(t<63){t++;m=0}bin=t;compute()}
+ else if(m<periods()){m++;record(m)}
+ if(done())playing=false
+ render()
+}
+function plot(id){
+ let c=$(id),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;c.width=w*d;c.height=h*d
+ let g=c.getContext('2d');g.scale(d,d);g.font='13px Arial';g.textBaseline='middle'
+ function line(points,color,width=1){g.strokeStyle=color;g.lineWidth=width;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
+ function txt(s,x,y,a='center',color='#50647c'){g.fillStyle=color;g.textAlign=a;g.fillText(s,x,y)}
+ function dot(x,y,r,col){g.beginPath();g.arc(x,y,r,0,2*pi);g.fillStyle=col;g.fill()}
+ return {w,h,g,line,txt,dot}
+}
+const grid='#e2e9f1',blue='#2166dc',orange='#e87319',navy='#16395e'
+function startPlot(){
+ let {w,h,g,txt,line}=plot('initial'),L=45,R=w-14,A=v=>L+(R-L)*v/40,lim=tone?1.2:1,B=v=>52-44*v/lim
+ for(let v of [-lim,0,lim]){line([[L,B(v)],[R,B(v)]],grid);txt(v+' V',L-6,B(v),'right')}
+ for(let i=0;i<=40;i+=w<500?10:5){line([[A(i),8],[A(i),96]],grid);txt(i,A(i),168)}
+ txt('Time within record (ms)',(L+R)/2,185)
+ for(let i of [0,1]){
+ g.setLineDash(i?[6,4]:[])
+ line(clean[i].slice(0,813).map((v,k)=>[A((k+.5)*100/N),B(v)]),i?'#168172':'#ac4976',2)
+ }
+ g.setLineDash([])
+ txt('First minus second (mV)',L,109,'left','#96345e')
+ let scale=tone?Math.max(1,Math.ceil(Math.max(...clean[0].map((v,i)=>1000*Math.abs(v-clean[1][i]))))):60
+ for(let v of [-scale,0,scale]){line([[L,138-v*20/scale],[R,138-v*20/scale]],v?grid:'#b0c3d9');txt(v,L-6,138-v*20/scale,'right')}
+ line(clean[0].slice(0,813).map((v,k)=>[A((k+.5)*100/N),138-20000*(v-clean[1][k])/scale]),'#ac4976',2)
+}
+function timePlot(){
+ let {w,h,line,txt,g}=plot('time'),L=47,R=w-14,A=i=>L+(R-L)*i/N
+ for(let i=0;i<=100;i+=w<500?20:10){let a=A(i*N/100);line([[a,8],[a,h-34]],grid);txt(i,a,h-22)}
+ txt('Time (ms)',(L+R)/2,h-6)
+ let lim=Math.max(1.5,Math.ceil(2*(1+3*sigma()))/2,Math.ceil(2*Math.max(...last.concat(avg).map(Math.abs)))/2)
+ ;[41,118].forEach((b,j)=>{
+ let a=j?lim:1,sy=v=>b-v*32/a
+ for(let v of [-a,0,a]){line([[L,sy(v)],[R,sy(v)]],v?grid:'#bdcada');txt(v+(v===a?' V':''),L-7,sy(v),'right')}
+ g.save();g.beginPath();g.rect(L,0,(R-L),h);g.clip()
+ if(!j)line(tone?x.map((v,i)=>[A(i+.5),sy(v)]):prbs.flatMap((v,i)=>[[A(16*i),sy(v)],[A(16*i+16),sy(v)]]),blue,1.8)
+ else (m?[last,avg]:[last]).forEach((a,i)=>line(a.map((v,k)=>[A(k+.5),sy(v)]),i?orange:m?'#b3c0d1':'#ac4976',i?2:1.6))
+ g.restore()
+ })
+ if(progress<1){g.fillStyle="#ffffff88";g.fillRect(A(progress*N),0,(R-L)*(1-progress),h-34)}if(progress<1)line([[A(progress*N),8],[A(progress*N),h-34]],navy,1.5)
+}
+function val(v){return phase?Math.atan2(v[1],v[0])*180/pi:20*Math.log10(Math.max(1e-12,Math.hypot(...v)))}
+function response(){
+ let {w,h,g,line,txt,dot}=plot('freq'),L=48,R=w-20,D=h-44,T=16,F=f=>L+(R-L)*Math.log(f/10)/Math.log(63)
+ let lo=phase?-180:-50,hi=phase?180:10,V=v=>T+(hi-v)*(D-T)/(hi-lo)
+ for(let i=lo;i<=hi;i+=phase?60:10){line([[L,V(i)],[R,V(i)]],i?grid:'#afc0d5');txt(i+(i===hi?(phase?'°':' dB'):''),L-6,V(i),'right')}
+ for(let f of (w<500?[10,30,100,300,630]:[10,20,30,50,100,200,300,500,630])){line([[F(f),T],[F(f),D]],grid);txt(f,F(f),D+15)}
+ txt('Frequency (Hz) · log scale',(L+R)/2,h-6)
+ if($('truth').checked)line(arr(401,i=>{let f=10*63**(i/400);return [F(f),V(val(H(f)))]}),navy,2.4)
+ if($('first').checked)one.forEach((v,k)=>dot(F(k*10),Math.min(D,V(val(v))),3.6,'#a9b9cd'))
+ data.forEach((v,k)=>{let a=F(k*10),b=Math.min(D,V(val(v)));if(k===bin){g.setLineDash([4,4]);line([[a,T],[a,D]],'#b56320');g.setLineDash([]);dot(a,b,8,'#ffd5ac')}dot(a,b,3.4,orange)})
+ if(!m){$('inspect').textContent='The first record is excluded. The FFT uses the following records.';return}
+ let unit=phase?'°':' dB',fmt=v=>val(v).toFixed(2)+unit
+ $('inspect').textContent=bin*10+' Hz   ·   Estimate '+fmt(data[bin])+($('truth').checked?'   ·   True '+fmt(H(bin*10)):'')
+}
+function spectrum(){
+ if(!$('why').open)return
+ let {w,h,line,txt,dot}=plot('bins'),a=tone?Math.max(0,Math.min(t-2,58)):0,M=m||(tone?periods():1)
+ let A=k=>32+(w-62)*(k-a*M)/(5*M)
+ for(let k=a*M;k<=(a+5)*M;k++){
+ let p=A(k),v=k%M?0:Math.hypot(...X[k/M])/N
+ if(k%M===0){line([[p,94],[p,94-v*(tone?145:805)]],blue,2);txt(k,p,109)}
+ dot(p,94-v*(tone?145:805),v>1e-6?4:1.7,v>1e-6?blue:'#a6b6c8')
+ }
+ txt('FFT bin k  (record length '+N*M+')',w/2,131)
+}
+function render(){
+ let r=periods(),total=tone?63:r,n=tone?t-(m?0:1):m
+ $('nr').textContent=r;$('ns').textContent=sigma().toFixed(2)+' V'
+ $('desc').textContent=tone?'At each of 63 frequencies, discard the first 100 ms and average the next '+r+' record'+(r===1?'':'s')+'.':'Repeat the same 127-bit pseudo-random binary sequence. Hold each bit for 16 samples. Discard the first period before averaging.'
+ $('rec').textContent=tone?'Sine wave · '+t*10+' Hz':'PRBS · 127 bits · 100 ms'
+ $('stage').textContent=tone?'Frequencies tested':'Periods averaged'
+ $('count').textContent=n+' / '+total;$('prog').max=total;$('prog').value=n
+ $('play').innerHTML=playing?'<span>Ⅱ</span>Pause':done()?'↻ &nbsp;Replay':'<span>▶</span>Run experiment'
+ $('note').innerHTML='<b>'+((tone?t*m:m)/10).toFixed(1)+' s of data · '+(tone?t:63)+' frequencies</b><br>Noise σ after averaging ≈ '+(sigma()/Math.sqrt(m)+1e-10).toFixed(3)+' V. '+(tone?'Each new tone adds one point.':'Repeating improves precision. The spacing stays at 10 Hz.')
+ $('explain').textContent=tone?'A sine wave excites just one positive FFT bin. The plot shows the input spectrum around '+t*10+' Hz. Only divide where the input is non-zero.':'The first few input harmonics are shown below. With M = '+m+', FFT bins are '+(10/m).toFixed(3)+' Hz apart. '+(m===1?'Each bin shown is excited.':'Only multiples of '+m+' are excited. The grey dots are zeros, so we skip them when dividing.')+' The small DC component is omitted from the logarithmic response plot.'
+ for(let [id,b] of [['pr',!tone],['sn',tone],['mag',!phase],['ph',phase]]){$(id).classList.toggle('on',b);$(id).setAttribute('aria-pressed',b)}
+ $('startTitle').textContent=tone?(t===1?'Start-up at 10 Hz':(t-1)*10+' Hz → '+t*10+' Hz'):'Start-up from rest'
+ $('firstLabel').textContent=tone?'First record at each tone':'Start-up period only'
+ $('meanKey').parentElement.style.display=m?'flex':'none'
+ $('meanKey').parentElement.previousElementSibling.querySelector('i').style.background=m?'#b3c0d1':'#ac4976'
+ if(tone){
+  $('duration').textContent=(r+1)+' records per tone · '+((r+1)/10).toFixed(1)+' s'
+  $('cut').style.width=100/(r+1)+'%'
+  $('kept').style.width=100*m/(r+1)+'%'
+  $('keepText').textContent=m+' of '+r+' records averaged'
+  $('rec').textContent=t*10+' Hz · '+(m?'Last retained record':'First record · discarded')
+  $('note').textContent=((n*(r+1)+(m?0:1))/10).toFixed(1)+' s elapsed · '+n+' tones measured. '+(m?'Average taken after settling.':'The circuit '+(t===1?'starts from rest.':'keeps its state from the previous tone.'))
+  startPlot()
+ }else{
+  $('duration').textContent=(r+1)+' periods · '+((r+1)/10).toFixed(1)+' s total'
+  $('cut').style.width=100/(r+1)+'%'
+  $('kept').style.width=100*m/(r+1)+'%'
+  $('keepText').textContent=m+' of '+r+' periods averaged'
+  $('rec').textContent='Period '+(m+1)+' · '+m*100+'–'+(m+1)*100+' ms · '+(m?'Retained':'Discarded')
+  if(!m){
+   $('note').textContent='The first 100 ms contain the transient. The FFT starts at 100 ms and uses '+r+(r===1?' period.':' periods.')
+   $('explain').textContent='One PRBS period is shown below. The discarded output contributes nothing to the estimate.'
+  }
+  startPlot()
+ }
+ timePlot();response();spectrum()
+}
+function frame(now){
+ if(!playing)return
+ progress=Math.min(1,progress+(now-timer)*parseFloat($('speed').value)/(tone?(m?320:620):m===0?1800:610));timer=now
+ if(progress>=1){advance();if(playing)progress=0}else timePlot()
+ if(playing)requestAnimationFrame(frame)
+}
+$('play').onclick=()=>{if(playing){playing=false;progress=1;render();return}
+ if(done())reset()
+ if(done()){seed+=859361;reset();return}
+ playing=true;progress=0;timer=performance.now();render();requestAnimationFrame(frame)}
+$('step').onclick=()=>{playing=false;progress=1;if(done()){reset()}else advance()}
+$('finish').onclick=()=>{playing=false;progress=1;m=periods();if(tone){for(;t<=63;t++)compute();t=63;bin=10}else {avg=Array(N).fill(0);for(let i=1;i<=m;i++)record(i)}render()}
+$('pr').onclick=()=>{tone=false;reset()}
+$('sn').onclick=()=>{tone=true;reset()}
+$('mag').onclick=()=>{phase=false;render()}
+$('ph').onclick=()=>{phase=true;render()}
+$('noise').oninput=$('new').onclick=e=>{if(e.type==='click')seed+=859361;let old=t,oldM=m;for(t=1;t<=old;t++){m=t<old?periods():oldM;compute()}t=old;render()}
+$('reps').oninput=reset
+$('truth').onchange=$('first').onchange=response
+$('why').ontoggle=spectrum
+$('reset').onclick=()=>{tone=phase=false;seed=51;$('reps').value=16;$('noise').value=.15;$('speed').selectedIndex=1;$('truth').checked=true;$('first').checked=false;$('why').open=false;reset()}
+$('freq').onpointermove=$('freq').onpointerdown=e=>{let c=$('freq');bin=Math.max(1,Math.min(tone?t:63,Math.round(63**((e.clientX-c.getBoundingClientRect().left-48)/(c.clientWidth-68)))));response()}
+window.onresize=render
+reset()
+</script></html>

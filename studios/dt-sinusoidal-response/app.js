@@ -1,5 +1,5 @@
 import {PI,systems,getSystem,defaults,response,simulate,formatNumber as f,piText} from './core.js';
-import {frequencyChart,timeChart,phasorChart} from './charts.js';
+import {frequencyChart,timeChart,phasorChart} from './charts.js?v=20261212-time-plots';
 import {analysePower} from './power.js';
 import {renderPower} from './power-ui.js';
 import {renderMath,renderEquationPanel} from './equations.js';

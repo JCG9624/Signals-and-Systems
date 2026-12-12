@@ -35,7 +35,7 @@ function update(recompute=false){
  }
  $('sample').max=state.N-1;$('sample').value=Math.floor(state.cursor);$('sampleValue').textContent='n = '+Math.floor(state.cursor);
  if(state.tab==='power'){if(recompute||!powerData)powerData=analysePower(state.id,state.p,state.w,32);renderPower(powerData,curve,state,recompute);}
- else{timeChart($('timePlot'),data,state);phasorChart($('phasor'),h,state.w,Math.floor(state.cursor));if(lastSample!==Math.floor(state.cursor)){lastSample=Math.floor(state.cursor);updateSample();}}
+ else{timeChart($('inputTimePlot'),data,state,'input');timeChart($('outputTimePlot'),data,state,'output');phasorChart($('phasor'),h,state.w,Math.floor(state.cursor));if(lastSample!==Math.floor(state.cursor)){lastSample=Math.floor(state.cursor);updateSample();}}
 }
 function updateSample(){
  const n=Math.floor(state.cursor),sys=getSystem(state.id),{a,b}=sys.coeff(state.p),h=data.h;
@@ -93,4 +93,5 @@ for(const [id,key]of [['responseTab','response'],['powerTab','power']]){
  $(id).addEventListener('click',()=>selectTab(key));
  $(id).addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'response':e.key==='End'?'power':state.tab==='response'?'power':'response';selectTab(next);$(next==='power'?'powerTab':'responseTab').focus();}});
 }
+renderMath($('inputTimeLabel'),String.raw`x[n]`);renderMath($('outputTimeLabel'),String.raw`y_{\mathrm{ss}}[n]`);
 window.addEventListener('hashchange',restore);restore();

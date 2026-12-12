@@ -20,8 +20,9 @@ export function frequencyChart(canvas,curve,chosen,omega,kind,db){
  const sx=X(omega);line(c,sx,T,sx,B,C.orange,1.3,[4,4]);const y=value(chosen);if(y!==null)dot(c,sx,Y(y),C.orange,4,true);
  label(c,'ω (rad/sample)',(L+R)/2,B+34);
 }
-export function timeChart(canvas,data,s){
+export function timeChart(canvas,data,s,kind){
  const {c,w,h}=context(canvas),L=43,R=w-12,T=20,B=h-42,N=s.N;
+ const isOutput=kind==='output',values=isOutput?data.y:data.x,color=isOutput?C.orange:C.blue;
  const peak=Math.max(1,data.h.mag,...data.y.map(Math.abs)),limit=nice(peak*1.16),X=n=>L+n/(N-1)*(R-L),Y=v=>T+(limit-v)/(2*limit)*(B-T);
  for(let i=-2;i<=2;i++){const v=limit*i/2;line(c,L,Y(v),R,Y(v),i===0?'#b4c2d1':C.line);label(c,formatNumber(v,1),L-7,Y(v),'right');}
  const stride=N===24?4:N===48?8:16;
@@ -29,12 +30,12 @@ export function timeChart(canvas,data,s){
  label(c,String(N-1),X(N-1),B+17);label(c,'Sample index n',(L+R)/2,B+34);
  const n=Math.floor(s.cursor);c.fillStyle='#fef0e4';c.fillRect(Math.max(L,X(n)-4),T,8,B-T);
  c.save();c.beginPath();c.rect(L-5,T-5,R-L+10,B-T+10);c.clip();
- if(s.guides){for(const isOutput of [false,true]){c.beginPath();c.setLineDash([2,4]);c.strokeStyle=isOutput?'#df9c6c':'#9ebedb';c.lineWidth=1.2;for(let j=0;j<=800;j++){const t=(N-1)*j/800,v=isOutput?steadyValue(data.h,s.w,t):Math.cos(s.w*t);j?c.lineTo(X(t),Y(v)):c.moveTo(X(t),Y(v));}c.stroke();c.setLineDash([]);}}
-
- for(let i=0;i<N;i++){line(c,X(i),Y(0),X(i),Y(data.x[i]),C.blue,2.1);dot(c,X(i),Y(data.x[i]),C.blue,3.7,true);line(c,X(i),Y(0),X(i),Y(data.y[i]),C.orange,1.3);dot(c,X(i),Y(data.y[i]),C.orange,2.5);}
- c.restore();line(c,X(n),T,X(n),B,'#7a8fa6',1,[3,3]);dot(c,X(n),Y(data.x[n]),C.blue,5.1,true);dot(c,X(n),Y(data.y[n]),C.orange,3.6);
- label(c,`±${formatNumber(limit)} · shared scale`,R,T-10,'right',C.muted);
+ if(s.guides){c.beginPath();c.setLineDash([2,4]);c.strokeStyle=isOutput?'#df9c6c':'#9ebedb';c.lineWidth=1.2;for(let j=0;j<=800;j++){const t=(N-1)*j/800,v=isOutput?steadyValue(data.h,s.w,t):Math.cos(s.w*t);j?c.lineTo(X(t),Y(v)):c.moveTo(X(t),Y(v));}c.stroke();c.setLineDash([]);}
+ for(let i=0;i<N;i++){line(c,X(i),Y(0),X(i),Y(values[i]),color,1.7);dot(c,X(i),Y(values[i]),color,3.5,!isOutput);}
+ c.restore();line(c,X(n),T,X(n),B,'#7a8fa6',1,[3,3]);dot(c,X(n),Y(values[n]),color,5,!isOutput);
+ label(c,'±'+formatNumber(limit)+' · shared scale',R,T-10,'right',C.muted);
 }
+
 function vector(c,cx,cy,dx,dy,color,width=2){line(c,cx,cy,cx+dx,cy+dy,color,width);const a=Math.atan2(dy,dx),len=7;line(c,cx+dx,cy+dy,cx+dx-len*Math.cos(a-.45),cy+dy-len*Math.sin(a-.45),color,width);line(c,cx+dx,cy+dy,cx+dx-len*Math.cos(a+.45),cy+dy-len*Math.sin(a+.45),color,width);}
 export function phasorChart(canvas,h,w0,cursor){
  const {c,w,h:height}=context(canvas),cx=w/2,cy=height/2,rad=Math.min(w,height)/2-25,max=Math.max(1,h.mag)*1.12,k=rad/max,angle=w0*cursor;

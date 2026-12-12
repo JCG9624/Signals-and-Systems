@@ -45,7 +45,9 @@ header a{color:white;font-size:14px;text-underline-offset:3px}header nav{display
 <p><b>Simulation assumptions.</b> The output is the voltage across R in §7.6.3. The PRBS starts with zero inductor current and zero capacitor voltage. The circuit runs continuously across every repetition. The transient envelope decays as exp(−50πt), falling to about 1.5 × 10⁻⁷ of its initial value after 100 ms. We discard the first 2,032 samples of both signals and average the remaining complete periods. The single-tone sweep starts from rest and preserves the inductor current and capacitor voltage at each frequency change. Each 100 ms record contains an integer number of cycles. We discard the first record at every frequency and average the rest. A zero-order hold keeps each PRBS bit at ±1 V for 1/1,270 s. We solve the continuous-time RLC equations between switches and sample both voltages at the midpoint of every measurement interval. Independent Gaussian noise is added to the measured output. Harmonics above Nyquist can alias, so the sampled PRBS estimate can differ slightly from the continuous-time curve even without noise.</p>
 <p class=math>H(j2πf) = 1 / [1 + jQ(f/fᵣ − fᵣ/f)]</p>
 <p>Here Q = 2, fᵣ = 100 Hz and the measurement rate is 20,320 Hz. Both experiments use 2,032 samples per 100 ms record and test the same 63 positive frequencies. A sine wave has a peak amplitude of 1 V. We show the first 63 positive harmonics (10–630 Hz) for comparison. Increasing the measurement rate leaves their 10 Hz spacing unchanged. Playback is slowed for display.</p>
-</details></main>
+</details>
+<p class=meta style="margin:-16px 0 28px">Acknowledgement: This studio was developed following code originally written by Prof William P. Heath.</p>
+</main>
  <script>
 const $=id=>document.getElementById(id),N=2032,pi=Math.PI,arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)),cis=a=>[Math.cos(a),Math.sin(a)],mul=([a,b],[c,d])=>[a*c-b*d,a*d+b*c],conj=([a,b])=>[a,-b],div=(a,b)=>mul(a,conj(b)).map(v=>v/(b[0]**2+b[1]**2))
 // Bluestein transform via a 4096-point radix-2 convolution

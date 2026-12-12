@@ -22,6 +22,7 @@
     main section { margin-top: 2rem; }
     main h2 { font-size: 1.8rem; margin-bottom: .8rem; scroll-margin-top: 1rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); gap: 1.15rem; }
+    .applications-grid { grid-template-columns: 1fr; }
     .card { display: flex; flex-direction: column; padding: 1.55rem; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 5px 18px rgba(22, 47, 84, .045); text-decoration: none; color: inherit; transition: box-shadow .15s, transform .15s, border-color .15s; }
     .card:hover { transform: translateY(-3px); border-color: #91b7e2; box-shadow: 0 10px 26px rgba(22, 47, 84, .11); }
     .card:focus-visible { outline: 3px solid #ffb648; outline-offset: 3px; }
@@ -31,6 +32,8 @@
     .card p { color: var(--muted); font-size: .96rem; margin: 0 0 1.5rem; }
     .card-credit { display: block; font-size: .8rem; line-height: 1.4; color: #63778b; margin: -.6rem 0 1rem; }
     .open { color: var(--primary); font-size: .93rem; font-weight: 700; margin-top: auto; }
+    a.open { text-decoration: none; }
+    .card .further-study { margin-top: 0; }
     .further-study { color: var(--muted); font-size: .96rem; line-height: 1.65; margin-top: 1rem; }
     .further-study a { color: var(--primary); text-underline-offset: .2em; }
     footer { padding: 1.4rem 1.25rem 2rem; text-align: center; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
@@ -233,20 +236,19 @@
       </section>
       <section aria-labelledby="dt-applications">
         <h3 id="dt-applications">Applications (extracurricular)</h3>
-        <div class="grid">
-          <a class="card" href="Speech_Spectrogram_Studio.html">
+        <div class="grid applications-grid">
+          <article class="card">
             <span class="tag">Speech processing · Extracurricular · Beta version</span>
             <h4>Speech Spectrogram Studio</h4>
             <p>An introductory exploration of speech and the short-time Fourier transform. Animate a moving window, compare words, speakers and window lengths, and see how a spectrogram reveals timing that a whole-record magnitude spectrum hides.</p>
-            <span class="open">Open beta version</span>
-          </a>
-        </div>
-        <p class="further-study">This beta studio is intended for introductory teaching and exploration. For more detailed study and further development, use <a href="https://speechprocessingbook.aalto.fi/representations/short-time-analysis/" target="_blank" rel="noopener">Aalto University’s resources on short-time speech analysis</a>.</p>
-        <div class="grid">
+            <p class="further-study">This beta studio is intended for introductory teaching and exploration. For more detailed study and further development, use <a href="https://speechprocessingbook.aalto.fi/representations/short-time-analysis/" target="_blank" rel="noopener">Aalto University’s resources on short-time speech analysis</a>.</p>
+            <a class="open" href="Speech_Spectrogram_Studio.html">Open beta version</a>
+          </article>
           <a class="card" href="RLC_Frequency_Response_Studio.html">
             <span class="tag">System identification · Extracurricular</span>
             <h4>RLC Frequency Response Studio</h4>
             <p>Compare the single-tone sweep from the lab with a repeated pseudo-random binary sequence (PRBS). Watch the transient decay, then use averaging and the FFT to estimate the magnitude and phase of an RLC band-pass filter.</p>
+            <span class="card-credit">Developed following code originally written by Prof William P. Heath.</span>
             <span class="open">Open demonstration</span>
           </a>
         </div>
